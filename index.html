@@ -497,22 +497,27 @@
     .seg button{padding:6px 10px;}
   }
 
-  /* desktop short screens (1366x768 laptops, windowed browsers): the
-     full-height desktop layout needs about 1000px, so below that the
-     bottom row fell off-screen. Compact the spacing, but never squash
-     the keyboard: the layout keeps a minimum height of 840px (candidate
-     rows about 64px, keypad rows about 69px, glyphs at readable size)
-     and the page scrolls when the window is shorter than that, instead
-     of squeezing every row into one screen. Only heights and spacing
-     change — same two columns, same order, same keys; tall desktops
-     and the mobile shell above are untouched. Opening help overlays
-     instead of pushing the keypad further down. */
-  @media (min-width:901px) and (max-height:1020px){
+  /* desktop: the whole layout is one fixed design canvas (1180x920)
+     scaled uniformly to fit the window — width and height shrink or
+     grow together by the same factor (fitDesktop in the script sets
+     --desk-scale to min(windowW/1180, windowH/920)), so a short laptop
+     window shows everything on one screen with the keys keeping their
+     shape, instead of being squashed vertically or scrolling off the
+     bottom. Inside the canvas the panels flex to fill it: the
+     candidate/keypad grids and the textarea absorb the height, the
+     pick banner row is reserved so entering pick mode does not resize
+     anything, and help overlays the canvas instead of pushing the
+     keypad down. The mobile shell above is untouched. */
+  @media (min-width:901px){
+    html,body{height:100%; overflow:hidden; overscroll-behavior:none;}
     body{padding-bottom:0;}
     main{
+      position:absolute; left:50%; top:50%;
+      width:1180px; height:920px; max-width:none; margin:0;
       display:flex; flex-direction:column;
-      height:max(100vh,840px); height:max(100dvh,840px);
-      padding:10px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      padding:10px 14px 12px;
+      transform:translate(-50%,-50%) scale(var(--desk-scale,1));
+      transform-origin:center center;
     }
     .toolbar{flex:none; margin-bottom:8px;}
     .seg button{min-height:36px; padding:6px 16px;}
@@ -536,13 +541,13 @@
        steal half its width and wrap the hint onto three lines */
     .composing .spacer{display:none;}
     #strokes{flex:1; min-width:0; overflow:hidden; letter-spacing:3px;
-      font-size:clamp(20px,3.2vh,22px); line-height:1.15; min-height:0;}
+      font-size:22px; line-height:1.15; min-height:0;}
     #strokes .none{font-size:14px; line-height:1.35; letter-spacing:0;}
     .mini{min-height:34px; padding:5px 11px;}
     .candhead{flex:none; margin-bottom:6px;}
     .candgrid{flex:3; min-height:0; gap:7px;
       grid-template-rows:repeat(3,minmax(0,1fr));}
-    .cand{min-height:0; min-width:0; overflow:hidden; font-size:clamp(31px,4.8vh,34px);}
+    .cand{min-height:0; min-width:0; overflow:hidden; font-size:34px;}
     /* reserve the banner row so entering pick mode does not resize the grids */
     #pickbanner{
       display:flex; align-items:center; justify-content:center; flex:none;
@@ -553,12 +558,12 @@
     .keypad{flex:4.3; min-height:0; margin-top:8px; gap:7px;
       grid-template-rows:repeat(4,minmax(0,1fr));}
     .key{min-height:0; min-width:0; overflow:hidden; padding:3px 2px;}
-    .key .glyph{font-size:clamp(27px,4.2vh,30px);}
+    .key .glyph{font-size:30px;}
     .key .name{font-size:12px; white-space:nowrap;}
-    .key.wide .glyph,.key .glyph.small{font-size:clamp(17px,2.7vh,19px);}
-    .key.fn .glyph{font-size:clamp(21px,3.3vh,23px);}
+    .key.wide .glyph,.key .glyph.small{font-size:19px;}
+    .key.fn .glyph{font-size:23px;}
     #zhTools{flex:none; height:46px; margin-top:8px;}
-    .zh-key{min-height:0; font-size:clamp(20px,3.2vh,22px);}
+    .zh-key{min-height:0; font-size:22px;}
     .zh-key.space,.zh-key.enter{font-size:16px;}
 
     /* alnum: big nine-grid and small QWERTY share the height, strip fixed;
@@ -566,33 +571,35 @@
     .panel-input.alnum #t9Pad{flex:1.25; min-height:0;
       grid-template-rows:repeat(4,minmax(0,1fr));}
     .t9-key{min-height:0; min-width:0; overflow:hidden;}
-    .t9-digit{font-size:clamp(33px,5vh,36px);}
-    .t9-letters{font-size:clamp(15px,2.4vh,17px);}
-    .t9-letters.big{font-size:clamp(31px,4.8vh,34px);}
-    .t9-space{font-size:clamp(25px,4vh,28px);}
-    .t9-key .fn-glyph{font-size:clamp(22px,3.4vh,24px);}
-    .toggle-main{font-size:clamp(23px,3.6vh,25px);}
+    .t9-digit{font-size:36px;}
+    .t9-letters{font-size:17px;}
+    .t9-letters.big{font-size:34px;}
+    .t9-space{font-size:28px;}
+    .t9-key .fn-glyph{font-size:24px;}
+    .toggle-main{font-size:25px;}
     .panel-input.alnum #candStrip{flex:none; height:46px; margin-top:7px;}
-    .strip-zh{font-size:clamp(24px,3.7vh,26px);}
-    .strip-exact{font-size:clamp(18px,2.9vh,20px);}
+    .strip-zh{font-size:26px;}
+    .strip-exact{font-size:20px;}
     .panel-input.alnum #qwerty{flex:1; min-height:0; margin-top:6px; gap:4px;}
     .panel-input.alnum.qcollapsed #qwerty{flex:none;}
     .q-row{flex:1; min-height:0;}
     .q-key{min-height:0; box-shadow:0 2px 0 #101216;}
-    .q-rad{font-size:clamp(12px,2vh,14px);}
-    .q-letter{font-size:clamp(14px,2.3vh,16px);}
-    .q-num{font-size:clamp(15px,2.4vh,17px);}
-    .q-sym{font-size:clamp(14px,2.3vh,16px);}
-    .q-fn{font-size:clamp(13px,2.2vh,15px);}
-    .q-enter{font-size:clamp(18px,2.9vh,20px);}
+    .q-rad{font-size:14px;}
+    .q-letter{font-size:16px;}
+    .q-num{font-size:17px;}
+    .q-sym{font-size:16px;}
+    .q-fn{font-size:15px;}
+    .q-enter{font-size:20px;}
     .q-expand{min-height:40px;}
 
     details.help{flex:none; margin-top:8px; padding:0 16px;}
     details.help summary{padding:8px 0; min-height:38px; font-size:16px;}
+    /* fixed inside the transformed canvas, so the overlay scales with
+       the whole layout and stays within it */
     .help-body{
       position:fixed; z-index:70; overflow-y:auto;
       top:12px; bottom:12px; left:50%; transform:translateX(-50%);
-      width:min(860px,calc(100vw - 28px));
+      width:860px; max-width:calc(100% - 28px);
       background:var(--panel); border:1px solid var(--line); border-radius:16px;
       padding:16px 20px 18px; box-shadow:var(--shadow);
     }
@@ -1570,6 +1577,23 @@ function placeResponsive(){
 }
 if (narrowMQ.addEventListener) narrowMQ.addEventListener("change", placeResponsive);
 else if (narrowMQ.addListener) narrowMQ.addListener(placeResponsive);
+
+/* desktop uniform fit: the layout is a fixed 1180x920 canvas (see the
+   min-width:901px CSS); scale it by ONE factor — the smaller of the
+   width and height ratios — so the whole thing fits the window with
+   its proportions intact, never squashed on one side and never
+   scrolling off. Resizing the window re-fits it live. Mobile
+   (<=900px) does not use --desk-scale; its one-screen shell is
+   separate and untouched. */
+function fitDesktop(){
+  var bp = parseFloat(getComputedStyle(document.body).getPropertyValue("--bottom-padding")) || 0;
+  var availH = Math.max(200, window.innerHeight - bp);
+  var s = Math.min(window.innerWidth / 1180, availH / 920);
+  mainEl.style.setProperty("--desk-scale", s);
+  mainEl.style.top = (availH / 2) + "px";
+}
+window.addEventListener("resize", fitDesktop);
+window.addEventListener("orientationchange", fitDesktop);
 document.getElementById("helpCloseBtn").addEventListener("click", function(){ helpEl.open = false; });
 
 /* ---------- punctuation chips ---------- */
@@ -1834,6 +1858,7 @@ document.addEventListener("keydown", function(e){
 });
 
 placeResponsive();
+fitDesktop();
 refresh();
 updateCount();
 refocus();
