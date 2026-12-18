@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>九方輸入法網頁版</title>
+<title>九宮格筆劃輸入法</title>
+<meta name="description" content="九宮格筆劃輸入法：使用開源中文字庫的筆順與部件資料，自行設計九宮格對應邏輯，跟筆順逐劃輸入中文。" />
 <style>
   :root{
     --bg:#eef2f7; --panel:#ffffff; --panel2:#f4f7fb; --ink:#17202b; --muted:#5b6b7d;
@@ -693,7 +694,7 @@
     <div class="help-body">
       <button type="button" class="btn help-close" id="helpCloseBtn">收起 ✕</button>
       <ol>
-        <li>跟寫字嘅<strong>筆順</strong>，喺九宮格逐劃撳，九個鍵同九方九種特徵同位置：<kbd>7</kbd> 一（橫）、<kbd>8</kbd> 丨（豎）、<kbd>9</kbd> 丿（撇）、<kbd>4</kbd> 丶（點／捺）、<kbd>5</kbd> 乙（折）、<kbd>6</kbd> 口、<kbd>1</kbd> 十、<kbd>2</kbd> 乂、<kbd>3</kbd> 冂。部件鍵（口、十、乂、冂）一撳代表嗰個部件嘅幾劃，例如「唔、嘅」呢啲口字旁嘅字，先撳 <kbd>6</kbd> 口就快好多。可以用滑鼠撳，亦可以用鍵盤右邊數字鍵盤，或者鍵盤上面嘅數字鍵。</li>
+        <li>跟寫字嘅<strong>筆順</strong>，喺九宮格逐劃撳，九個鍵各代表一種筆劃或部件特徵：<kbd>7</kbd> 一（橫）、<kbd>8</kbd> 丨（豎）、<kbd>9</kbd> 丿（撇）、<kbd>4</kbd> 丶（點／捺）、<kbd>5</kbd> 乙（折）、<kbd>6</kbd> 口、<kbd>1</kbd> 十、<kbd>2</kbd> 乂、<kbd>3</kbd> 冂。部件鍵（口、十、乂、冂）一撳代表嗰個部件嘅幾劃，例如「唔、嘅」呢啲口字旁嘅字，先撳 <kbd>6</kbd> 口就快好多。可以用滑鼠撳，亦可以用鍵盤右邊數字鍵盤，或者鍵盤上面嘅數字鍵。</li>
         <li><strong>唔使打晒全部筆劃</strong> — 上面候選字一見到想要嘅字，撳佢就得。或者按 <kbd>0</kbd> 入選字模式，再按數字揀位（字喺左上角就按 <kbd>7</kbd>，如此類推）；選字模式再按 <kbd>0</kbd> 係下一頁。</li>
         <li>揀完一個字，會出<strong>聯想字</strong>（跟住最常用嘅字），撳佢或者按 <kbd>0</kbd> 再揀位，可以打快好多。</li>
         <li>打完按<strong>「複製」</strong>（電腦版「複製全文」），去 WhatsApp／電郵／文件嗰度貼上（電腦按 <kbd>Ctrl</kbd>+<kbd>V</kbd>）。</li>
@@ -711,9 +712,9 @@
         <li>標點有得撳：中文版面最底行有 <strong>， 、 。</strong> 同<strong>空格、換行</strong>掣，隨時撳得；撳<strong>換行</strong>會真係落下一行，浮動視窗會見到游標去咗新一行，上面仲會顯示而家第幾行。更多標點（？！：；「」…）電腦版喺文字區下面，手機版撳浮動視窗「全文」；用鍵盤打 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 亦會自動變中文標點。</li>
         <li>打英文／數字：撳上面「英數」模式，版面分上下兩層，<strong>兩個鍵盤可以同時用</strong>，共用中間嗰行<strong>候選行</strong>。上面係<strong>大字老式九宮格</strong>（老人家睇得清）：<strong>英文模式只顯示大字英文</strong>（abc、def、ghi、jkl、mno、pqrs、tuv、wxyz），<strong>數字模式只顯示數字</strong>，唔會英數一齊出。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；左上角係標點（. , ? ! ' 輪住出），底行中間係<strong>空格</strong>，左面 ⏎ 係<strong>換行</strong>，右面 <strong>英/數</strong> 掣直接切換上面九宮格打英文定數字（掣下面寫住而家邊個模式）。下面係<strong>細字快速鍵盤</strong>：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤，⌄ 可以收起下面鍵盤令上面九宮格變大。中間候選行第一個係你打緊嘅英文，撳佢就入字；打兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），即係<strong>英文同速成一齊用</strong>，揀完中文嗰行變<strong>聯想字</strong>；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打。撳返「筆劃」就打中文。</li>
         <li>手機版係<strong>固定一屏</strong>：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒，入面有標點、空格、換行同下載；撳「編輯」可以改字同移游標。刪字用九宮格 ⌫（冇筆劃嗰陣）。按住浮動視窗上面條邊可以拖去其他位置。</li>
-        <li>九個鍵嘅特徵同位置跟九方一樣，但呢版係跟筆順入（部件鍵一次過入幾劃），唔係九方嘅三碼制，唔使打晒筆劃、見字就揀；收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
+        <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部件資料，再自行重新設計九宮格嘅對應邏輯。跟筆順逐劃入（部件鍵一次過入幾劃），唔使打晒筆劃、見字就揀；收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
       </ul>
-      <p class="small">筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；候選排序按字頻。成版喺瀏覽器入面行，打嘅字唔會傳去任何地方。</p>
+      <p class="small">九宮格筆劃輸入法：字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理）嘅筆順與部件資料，九宮格對應邏輯為自行設計；候選排序按字頻。成版喺瀏覽器入面行，打嘅字唔會傳去任何地方。</p>
     </div>
   </details>
 </main>
