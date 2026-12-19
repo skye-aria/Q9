@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>九宮格筆劃輸入法</title>
-<meta name="description" content="九宮格筆劃輸入法：先按筆劃，九宮格鍵變成候選字與部首分組，再按部首縮窄出字；揀完字有聯想字，撳「同音」仲可以睇同音字即刻替換；英數模式有速成加倉頡全碼、英文聯想中文詞、emoji、日文假名同語音輸入（粵語預設，仲有國語、日文、英文，唔記得點打就講嘢入字）。使用開源中文字庫的筆順、部首與粵音資料，自行設計對應邏輯。" />
+<meta name="description" content="九宮格筆劃輸入法：第一頁九格可以切換筆劃、英文、數字——先按筆劃，九宮格鍵變成候選字與部首分組，再按部首縮窄出字，揀完字有聯想字，撳「同音」仲可以睇同音字即刻替換；英文九格連按揀字母（abc 連按到尾出 2），有大小寫切換；第二頁係獨立倉頡速成鍵盤，有速成加倉頡全碼、英文聯想中文詞、emoji、日文假名同語音輸入（粵語預設，仲有國語、日文、英文，唔記得點打就講嘢入字）。版面為短屏手機縮短。使用開源中文字庫的筆順、部首與粵音資料，自行設計對應邏輯。" />
 <style>
   /* always the dark layout, on every device — do not follow the
      system light/dark setting (a laptop in light mode showed white) */
@@ -129,23 +129,49 @@
   .keypad.select .key.group{border-color:#eda9e4;}
   .keypad.select .key .rep{color:#eda9e4;}
 
-  /* input panel is a flex column so alnum mode can reorder its parts:
-     big nine-grid on top, shared candidate strip in the middle,
-     small fast QWERTY keyboard below (the collage layout). */
+  /* input panel is a flex column so each page can reorder its parts.
+     Page one is the nine-grid itself, switched between 筆劃 (stroke /
+     radical keys), 英文 (multi-tap letters with the digit on each key)
+     and 數字 (digits only) — the old second-page nine-grid lives here
+     now. Page two (.alnum) is the independent 倉頡速成 QWERTY keyboard
+     on its own, so neither page stacks two keyboards and both stay
+     short on a short phone screen. */
   .panel-input{display:flex; flex-direction:column;}
+  /* nine-grid function switch: one slim row on page one, gone on the
+     倉頡速成 page */
+  #nineSwitch{
+    order:0; flex:none; display:flex; align-items:center; gap:8px;
+    height:38px; margin-bottom:8px;
+  }
+  .panel-input.alnum #nineSwitch{display:none;}
+  .nine-seg{flex:none;}
+  .nine-seg button{padding:6px 16px; min-height:34px; font-size:15px;}
+  #nineHint{
+    flex:1; min-width:0; color:var(--muted); font-size:13px; font-weight:700;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right;
+  }
   /* composing + candidate head wrapper: transparent on desktop (two
-     rows as before), one merged line on phones (see mobile block) */
+     rows as before), one merged line on phones (see mobile block);
+     only the 筆劃 nine-grid needs it */
   #zhHead{display:contents;}
-  .panel-input.alnum #zhHead{display:none;}
+  .panel-input.alnum #zhHead,
+  .panel-input.nine-abc #zhHead,
+  .panel-input.nine-num #zhHead{display:none;}
   .panel-input .composing{order:1;}
   .panel-input .candhead{order:2;}
-  .panel-input .candgrid{order:3;}
+  .panel-input #candStrip{order:3;}
   .panel-input #pickbanner{order:4;}
   .panel-input #t9Pad{order:5;}
-  .panel-input #candStrip{order:6;}
+  .panel-input .keypad{order:6;}
   .panel-input #qwerty{order:7;}
-  .panel-input .keypad{order:8;}
-  .panel-input #zhTools{order:9;}
+  .panel-input #zhTools{order:8;}
+  .panel-input.nine-abc .keypad,
+  .panel-input.nine-num .keypad,
+  .panel-input.nine-abc #pickbanner,
+  .panel-input.nine-num #pickbanner{display:none !important;}
+  /* the English nine-grid's centre key is already a big 空格, so the
+     bottom row drops its duplicate and gives the width to 換行 */
+  .panel-input.nine-abc #zhSpaceBtn{display:none;}
 
   /* Chinese layout bottom row: basic punctuation, space and enter, always
      visible under the nine-grid (no need to open the full-text view). */
@@ -161,24 +187,26 @@
   .zh-key.space{flex:1.9; font-size:17px;}
   .zh-key.enter{flex:1.6; font-size:17px;}
 
-  /* alnum mode, collage layout: a big old-style phone nine-grid on top
-     (large type for elderly eyes, multi-tap letters; enter left of 0,
-     英/數 toggle right of 0), the shared candidate strip in the middle,
-     and a small fast QWERTY keyboard below (small type, 速成 radicals on
-     the letter keys) so English and 速成 work at the same time from
-     either keyboard. Dark panel, grey keys, pink Chinese candidates.
-     The stroke candidate grid, stroke keypad and Chinese bottom row all
-     go away, so the layout stays compact. */
+  /* The 倉頡速成 page keeps its own dark panel, grey keys and pink
+     Chinese candidates. The English / number nine-grid instead uses
+     the 筆劃 page's palette (the panel / key / accent tokens above),
+     so switching 筆劃／英文／數字 on page one never changes the
+     colour scheme. The candidate strip sits above the English
+     nine-grid (exact word, 速成／倉頡 characters, English
+     associations) and above the 倉頡速成 QWERTY keyboard; the stroke
+     keypad and Chinese bottom row go away on the second page, so
+     that page is just strip + keyboard and stays short. */
   .panel-input.alnum{background:#171a1f; border-color:#2a2f37; color:#eef1f5;}
   .panel-input.alnum .composing,
   .panel-input.alnum .candhead,
-  .panel-input.alnum .candgrid,
   .panel-input.alnum #pickbanner,
   .panel-input.alnum .keypad,
+  .panel-input.alnum #t9Pad,
   .panel-input.alnum #zhTools{display:none !important;}
   #candStrip{display:none;}
-  .panel-input.alnum #candStrip{
-    display:flex; align-items:stretch; height:52px; margin-top:8px; overflow:hidden;
+  .panel-input.alnum #candStrip,
+  .panel-input.nine-abc #candStrip{
+    display:flex; align-items:stretch; height:52px; overflow:hidden;
     background:#0f1115; border:1px solid #2a2f37; border-radius:10px;
     user-select:none; -webkit-user-select:none;
   }
@@ -199,6 +227,23 @@
   .strip-emoji-open{flex:0 0 52px; font-size:24px;}
   .strip-kana-open{flex:0 0 52px; font-size:25px; font-weight:800; color:#eda9e4;}
   .strip-voice-open{flex:0 0 52px; font-size:23px;}
+  /* English nine-grid candidate strip in the 筆劃 palette: the same
+     panel2 / key-line surface as the stroke candidates, accent-soft
+     on press. The pink Chinese candidates stay pink, matching the
+     stroke page's select-mode highlight; the 倉頡速成 strip keeps
+     its grey surface. */
+  .panel-input.nine-abc #candStrip{
+    background:var(--panel2); border-color:var(--key-line); border-radius:12px;
+  }
+  .panel-input.nine-abc .strip-item{border-right-color:var(--key-line); color:var(--ink);}
+  .panel-input.nine-abc .strip-item:active{background:var(--accent-soft);}
+  .panel-input.nine-abc .strip-exact{color:var(--ink);}
+  .panel-input.nine-abc .strip-zh,
+  .panel-input.nine-abc .strip-zhword,
+  .panel-input.nine-abc .strip-homo,
+  .panel-input.nine-abc .strip-kana-open{color:#eda9e4;}
+  .panel-input.nine-abc .strip-label,
+  .panel-input.nine-abc .strip-hint{border-right-color:var(--key-line); color:var(--muted);}
   /* bottom row now carries emoji / kana / voice / punctuation / space /
      enter: the icon and punctuation keys give up a little width and
      space/enter shrink, so all eight stay tappable on a short phone */
@@ -296,48 +341,60 @@
     color:#8b95a5; font-size:15px; padding:0 8px; text-align:center;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
+  /* English / number nine-grid on page one: large type for elderly
+     eyes, multi-tap letters, and each English key also carries its
+     digit in the corner (abc2) — keep tapping past the letters and
+     the digit itself comes out. Bottom row: Aa 大小寫 (or 小數點 in
+     number mode), 空格／0 in the middle, ⌫ on the right. */
   #t9Pad{display:none;}
-  .panel-input.alnum #t9Pad{
+  .panel-input.nine-abc #t9Pad,
+  .panel-input.nine-num #t9Pad{
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;
-    user-select:none; -webkit-user-select:none;
+    margin-top:6px; user-select:none; -webkit-user-select:none;
   }
+  /* same key surface as the 筆劃 nine-grid (.key): dark blue-grey
+     key, key-line edge and shadow, accent-soft on press */
   .t9-key{
-    min-height:76px; min-width:0; overflow:hidden; border-radius:9px;
-    border:1px solid #454c57; background:#3d434c; color:#f2f5f9;
-    box-shadow:0 3px 0 #101216;
+    position:relative;
+    min-height:76px; min-width:0; overflow:hidden; border-radius:12px;
+    border:1px solid var(--key-line); background:var(--key); color:var(--ink);
+    box-shadow:0 3px 0 var(--key-line);
     display:flex; align-items:center; justify-content:center; gap:9px; padding:4px 6px;
   }
-  .t9-key:active{transform:translateY(2px); box-shadow:0 1px 0 #101216; background:#4d5561;}
-  .t9-key.col-r{flex-direction:row-reverse;}
-  .t9-key.pending{border-color:#eda9e4;}
+  .t9-key:active{transform:translateY(2px); box-shadow:0 1px 0 var(--key-line); background:var(--accent-soft);}
+  /* pending multi-tap key: pink edge and pink letter, the stroke
+     page's select-mode highlight (.keypad.select) */
+  .t9-key.pending{border-color:#eda9e4; background:var(--accent-soft);}
   .t9-digit{font-size:38px; font-weight:600; line-height:1;}
-  .t9-letters{font-size:18px; letter-spacing:2px; color:#c3ccd8; white-space:nowrap;}
-  /* English mode shows letters only (no digit), in large type like the
-     numbers-only mode; 0 shows just 空格. */
-  .t9-letters.big{font-size:36px; font-weight:600; letter-spacing:3px; color:#f2f5f9; line-height:1;}
-  .t9-space{font-size:30px; font-weight:700; letter-spacing:4px; color:#f2f5f9; line-height:1; white-space:nowrap;}
+  .t9-letters.big{font-size:36px; font-weight:600; letter-spacing:3px; color:var(--ink); line-height:1; white-space:nowrap;}
+  .t9-num{
+    position:absolute; top:5px; right:9px; font-size:16px; font-weight:800;
+    line-height:1; color:var(--muted);
+  }
+  .t9-num.on{color:#eda9e4; text-decoration:underline; text-underline-offset:3px;}
+  .t9-space{font-size:30px; font-weight:700; letter-spacing:4px; color:var(--ink); line-height:1; white-space:nowrap;}
   .t9-letters .on{color:#eda9e4; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
   .t9-key.fn-key{flex-direction:column; gap:1px;}
   .t9-key .fn-glyph{font-size:25px; line-height:1.1;}
-  .t9-key .fn-name{font-size:13px; color:#c3ccd8; font-weight:700; white-space:nowrap;}
-  .t9-key[aria-pressed="true"]{background:#2f6fb2; border-color:#2f6fb2; color:#ffffff;}
-  .t9-key[aria-pressed="true"] .fn-name{color:#dbeafe;}
-  /* bottom row of the big nine-grid: enter left of 0, 英/數 right of 0 */
-  .t9-key.enter-key{
+  .t9-key .fn-name{font-size:13px; color:var(--muted); font-weight:700; white-space:nowrap;}
+  /* Aa 大小寫 key: the stroke page's centre key (.key.center) —
+     bright accent normally, pink when switched on （大寫／大寫鎖定）,
+     dark ink text either way */
+  .t9-key.case-key{
     flex-direction:column; gap:1px;
-    background:#245a8f; border-color:#245a8f; color:#ffffff;
+    background:var(--accent); border-color:var(--accent); color:var(--accent-ink);
+    box-shadow:0 3px 0 rgba(0,0,0,.25);
   }
-  .t9-key.enter-key:active{background:#2f6fb2;}
-  .t9-key.enter-key .fn-name{color:#dbeafe;}
-  .t9-key.toggle-key{
-    flex-direction:column; gap:1px;
-    background:#2f6fb2; border-color:#2f6fb2; color:#ffffff;
-  }
-  .t9-key.toggle-key:active{background:#3a7fc4;}
-  .toggle-main{font-size:26px; font-weight:800; line-height:1.1; white-space:nowrap;}
-  .toggle-state{font-size:12px; font-weight:700; color:#dbeafe; white-space:nowrap;}
+  .t9-key.case-key .fn-name{color:var(--accent-ink); opacity:.9;}
+  .t9-key[aria-pressed="true"]{background:#eda9e4; border-color:#eda9e4; color:var(--accent-ink);}
+  .t9-key[aria-pressed="true"] .fn-name{color:var(--accent-ink); opacity:.9;}
+  .case-main{font-size:26px; font-weight:800; line-height:1.1; white-space:nowrap;}
 
-  /* lower fast keyboard: small type, 速成 radical above each letter */
+  /* 倉頡速成 keyboard on page two: a normal phone-keyboard shape
+     anchored to the bottom of the panel (see the mobile/desktop
+     blocks for its height); 速成 radical above each letter. It must
+     not stretch to fill a tall screen — the extra height stays as
+     empty space above the candidate strip. */
   #qwerty{display:none;}
   .panel-input.alnum #qwerty{
     display:flex; flex-direction:column; gap:5px; margin-top:6px;
@@ -352,23 +409,16 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   }
   .q-key:active{transform:translateY(2px); box-shadow:0 1px 0 #101216; background:#565e69;}
-  .q-rad{font-size:14px; line-height:1.1; color:#e8edf3;}
-  .q-letter{font-size:16px; line-height:1.1; color:#c9d2de;}
-  .q-num{font-size:17px; line-height:1.1;}
-  .q-sym{font-size:16px; line-height:1.1;}
-  .q-fn{background:#30363f; font-size:15px; font-weight:700;}
+  .q-rad{font-size:16px; line-height:1.15; color:#e8edf3;}
+  .q-letter{font-size:19px; line-height:1.15; color:#c9d2de;}
+  .q-num{font-size:20px; line-height:1.15;}
+  .q-sym{font-size:19px; line-height:1.15;}
+  .q-fn{background:#30363f; font-size:16px; font-weight:700;}
   .q-fn:active{background:#3d434c;}
   .q-fn[aria-pressed="true"]{background:#2f6fb2; border-color:#2f6fb2; color:#ffffff;}
-  .q-enter{background:#245a8f; border-color:#245a8f; color:#ffffff; font-size:20px;}
+  .q-enter{background:#245a8f; border-color:#245a8f; color:#ffffff; font-size:22px;}
   .q-enter:active{background:#2f6fb2;}
-  .q-space-label{font-size:13px; font-weight:700; color:#c9d2de;}
-  .q-expand{
-    width:100%; min-height:42px; border-radius:9px;
-    border:1px solid #454c57; background:#30363f; color:#f2f5f9;
-    box-shadow:0 3px 0 #101216; font-size:15px; font-weight:700; padding:6px 10px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .q-expand:active{transform:translateY(2px); box-shadow:0 1px 0 #101216;}
+  .q-space-label{font-size:15px; font-weight:700; color:#c9d2de;}
 
   details.help{margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:4px 18px;}
   details.help summary{cursor:pointer; font-weight:800; padding:14px 0; font-size:17px; min-height:44px;}
@@ -510,31 +560,42 @@
       /* the three keys under the nine-grid (＊/選字/⌫) do not need to
          be as tall as the grid keys */
       grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,.62fr);}
-    /* alnum on the fixed screen: big nine-grid on top, candidate strip
-       fixed in the middle, small QWERTY below; the two keyboards share
-       the remaining height so the outer size never jumps when switching
-       modes. Collapsing the lower keyboard gives its height to the
-       nine-grid. */
-    .panel-input.alnum #t9Pad{flex:1.15; min-height:0; grid-template-rows:repeat(4,minmax(0,1fr));}
-    .panel-input.alnum #candStrip{flex:none; height:46px; margin-top:6px;}
-    .panel-input.alnum #qwerty{flex:1; min-height:0; margin-top:5px; gap:4px;}
-    .panel-input.alnum.qcollapsed #qwerty{flex:none;}
+    /* one keyboard per page on the fixed screen, so every layout is
+       short: page one's English/number nine-grid takes all the
+       height left under the switch row. Page two's 倉頡速成 QWERTY
+       instead keeps a normal keyboard shape: its height follows the
+       screen width (70vw ≈ five ~50px rows on a phone), capped so
+       it always fits a short screen, and the candidate strip +
+       keyboard sit at the bottom — on a tall phone the spare height
+       is empty space above the strip, never stretched keys. */
+    #nineSwitch{height:36px; margin-bottom:6px;}
+    .nine-seg button{padding:5px 14px; min-height:32px; font-size:14px;}
+    #nineHint{font-size:12px;}
+    .panel-input.nine-abc #t9Pad,
+    .panel-input.nine-num #t9Pad{flex:1; min-height:0; grid-template-rows:repeat(4,minmax(0,1fr));}
+    .panel-input.alnum #candStrip,
+    .panel-input.nine-abc #candStrip{flex:none; height:46px;}
+    .panel-input.alnum{justify-content:flex-end;}
+    .panel-input.alnum #qwerty{
+      flex:none; height:min(70vw,calc(100svh - 196px));
+      margin-top:6px; gap:5px;
+    }
     .q-row{flex:1; min-height:0;}
-    .q-key{min-height:0; border-radius:6px; box-shadow:0 2px 0 #101216;}
-    .q-rad{font-size:min(13px,1.9svh);}
-    .q-letter{font-size:min(15px,2.2svh);}
-    .q-num{font-size:min(16px,2.3svh);}
-    .q-sym{font-size:min(15px,2.2svh);}
-    .q-fn{font-size:min(14px,2.1svh);}
-    .q-enter{font-size:min(19px,2.8svh);}
-    .q-expand{min-height:40px;}
+    .q-key{min-height:0; border-radius:7px; box-shadow:0 2px 0 #101216;}
+    .q-rad{font-size:min(16px,2.4svh);}
+    .q-letter{font-size:min(19px,2.8svh);}
+    .q-num{font-size:min(20px,3svh);}
+    .q-sym{font-size:min(19px,2.8svh);}
+    .q-fn{font-size:min(16px,2.4svh);}
+    .q-enter{font-size:min(22px,3.2svh);}
+    .q-space-label{font-size:min(15px,2.3svh);}
     .t9-key{min-height:0;}
-    .t9-digit{font-size:min(34px,4.6svh);}
-    .t9-letters{font-size:min(16px,2.4svh); letter-spacing:1px;}
+    .t9-digit{font-size:min(36px,5svh);}
     .t9-letters.big{font-size:min(34px,8.5vw,5svh); letter-spacing:1px;}
+    .t9-num{font-size:min(15px,2.2svh); top:4px; right:7px;}
     .t9-space{font-size:min(28px,7vw,4.2svh); letter-spacing:3px;}
     .t9-key .fn-glyph{font-size:min(25px,3.6svh);}
-    .toggle-main{font-size:min(25px,3.6svh);}
+    .case-main{font-size:min(25px,3.6svh);}
     .strip-zh{font-size:min(25px,3.6svh);}
     .strip-exact{font-size:min(20px,3svh);}
     #zhTools{flex:none; height:42px; margin-top:6px; gap:6px;}
@@ -681,7 +742,7 @@
     #floatTools #clearBtn{min-width:0;}
 
     /* ---- shorter phone layout ----
-       The mode switch （筆劃／英數+速成） moves up into the floating
+       The page switch （九格／倉頡速成） moves up into the floating
        window's 全文／複製 row and 點用？ moves inside the 全文 view, so
        the whole toolbar row under the floating window goes away.
        The stroke line and the candidate head merge into one line
@@ -722,12 +783,28 @@
   }
   /* short portrait phones: shrink the floating text box and the bottom
      punctuation row a little more so the grid keys stay tappable */
-  @media (max-width:900px) and (orientation:portrait) and (max-height:660px){
+  @media (max-width:900px) and (orientation:portrait) and (max-height:700px){
     main{padding-top:calc(100px + env(safe-area-inset-top,0px));}
     #floatText{height:38px; min-height:38px; font-size:17px;}
+    #nineSwitch{height:32px; margin-bottom:4px;}
+    .nine-seg button{min-height:29px; padding:4px 12px;}
     #zhHead{height:32px; margin-bottom:4px;}
+    .panel-input.alnum #candStrip,
+    .panel-input.nine-abc #candStrip{height:42px;}
     #zhTools{height:38px;}
     .panel{padding:8px;}
+  }
+  /* portrait: 倉頡速成 key type follows the width-based keyboard
+     height, so a wider phone or tablet keeps the same proportions
+     instead of small type in big keys */
+  @media (max-width:900px) and (orientation:portrait){
+    .q-rad{font-size:clamp(14px,4.2vw,22px);}
+    .q-letter{font-size:clamp(16px,5vw,26px);}
+    .q-num{font-size:clamp(17px,5.2vw,27px);}
+    .q-sym{font-size:clamp(16px,5vw,26px);}
+    .q-fn{font-size:clamp(14px,4.2vw,21px);}
+    .q-enter{font-size:clamp(19px,5.6vw,28px);}
+    .q-space-label{font-size:clamp(13px,3.9vw,20px);}
   }
   /* short landscape phones: candidates and keypad side by side, still one screen */
   @media (max-width:900px) and (orientation:landscape) and (max-height:520px){
@@ -738,33 +815,53 @@
     .panel-input{
       display:grid; padding:8px; column-gap:10px;
       grid-template-columns:1fr 1fr;
-      grid-template-rows:auto minmax(0,1fr) auto;
-      grid-template-areas:"comp comp" "banner keypad" "zh keypad";
+      grid-template-rows:auto auto minmax(0,1fr) auto;
+      grid-template-areas:"switch switch" "comp comp" "banner keypad" "zh keypad";
     }
+    #nineSwitch{grid-area:switch; height:32px; margin-bottom:4px;}
+    .nine-seg button{min-height:29px; padding:4px 12px;}
     #zhHead{grid-area:comp; height:32px; margin-bottom:4px;}
     #pickbanner{display:flex; grid-area:banner; align-self:start; height:auto; margin-top:6px; font-size:13px; white-space:normal;}
     .keypad{grid-area:keypad; margin-top:0;}
     #zhTools{grid-area:zh; height:38px; margin-top:6px;}
-    /* alnum landscape: big nine-grid on the left, candidate strip and
-       small QWERTY on the right, still one fixed screen */
+    /* English nine-grid landscape: switch, candidate strip and bottom
+       row stacked on the left, the nine-grid tall on the right */
+    .panel-input.nine-abc{
+      grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+      grid-template-rows:auto auto minmax(0,1fr);
+      grid-template-areas:"switch t9" "strip t9" "zh t9";
+    }
+    .panel-input.nine-num{
+      grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+      grid-template-rows:auto minmax(0,1fr);
+      grid-template-areas:"switch t9" "zh t9";
+    }
+    .panel-input.nine-abc #candStrip{grid-area:strip; height:42px;}
+    .panel-input.nine-abc #t9Pad,
+    .panel-input.nine-num #t9Pad{grid-area:t9; min-height:0; margin-top:0;}
+    .panel-input.nine-abc #zhTools,
+    .panel-input.nine-num #zhTools{align-self:end;}
+    .panel-input.nine-abc #zhTools [data-punct],
+    .panel-input.nine-num #zhTools [data-punct]{display:none;}
+    /* 倉頡速成 landscape: candidate strip on top, QWERTY below it
+       across the full width, still one fixed screen */
     .panel-input.alnum{
       display:grid; padding:8px; column-gap:10px;
-      grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+      grid-template-columns:minmax(0,1fr);
       grid-template-rows:auto minmax(0,1fr);
-      grid-template-areas:"t9 strip" "t9 qwerty";
+      grid-template-areas:"strip" "qwerty";
     }
-    .panel-input.alnum #t9Pad{grid-area:t9; min-height:0;}
-    .panel-input.alnum #candStrip{grid-area:strip; height:42px; margin-top:0;}
-    .panel-input.alnum #qwerty{grid-area:qwerty; min-height:0; margin-top:6px;}
+    .panel-input.alnum #candStrip{grid-area:strip; height:42px;}
+    .panel-input.alnum #qwerty{grid-area:qwerty; height:auto; min-height:0; margin-top:6px;}
     .t9-digit{font-size:min(28px,7svh);}
-    .t9-letters{font-size:14px;}
     .t9-letters.big{font-size:min(30px,8svh); letter-spacing:1px;}
+    .t9-num{font-size:13px;}
     .t9-space{font-size:min(24px,6.5svh); letter-spacing:2px;}
     .t9-key .fn-name{display:none;}
-    .toggle-main{font-size:min(22px,5.5svh);}
-    .toggle-state{display:none;}
-    .q-rad{font-size:11px;}
-    .q-letter{font-size:13px;}
+    .case-main{font-size:min(22px,5.5svh);}
+    .q-rad{font-size:12px;}
+    .q-letter{font-size:14px;}
+    .q-num{font-size:15px;}
     .strip-zh{font-size:22px;}
     .cand{font-size:min(24px,6svh);}
     .key.group .rep{font-size:min(32px,8svh);}
@@ -853,31 +950,34 @@
     .zh-key{min-height:0; font-size:22px;}
     .zh-key.space,.zh-key.enter{font-size:16px;}
 
-    /* alnum: big nine-grid and small QWERTY share the height, strip fixed;
-       collapsing the lower keyboard gives its height to the nine-grid */
-    .panel-input.alnum #t9Pad{flex:1.25; min-height:0;
+    /* page one English/number nine-grid takes the full panel height
+       under its switch row; page two 倉頡速成 QWERTY keeps a normal
+       keyboard height at the bottom of the panel instead of
+       stretching down the whole canvas */
+    #nineSwitch{height:36px; margin-bottom:7px;}
+    .panel-input.nine-abc #t9Pad,
+    .panel-input.nine-num #t9Pad{flex:1; min-height:0;
       grid-template-rows:repeat(4,minmax(0,1fr));}
     .t9-key{min-height:0; min-width:0; overflow:hidden;}
-    .t9-digit{font-size:36px;}
-    .t9-letters{font-size:17px;}
+    .t9-digit{font-size:38px;}
     .t9-letters.big{font-size:34px;}
     .t9-space{font-size:28px;}
     .t9-key .fn-glyph{font-size:24px;}
-    .toggle-main{font-size:25px;}
-    .panel-input.alnum #candStrip{flex:none; height:46px; margin-top:7px;}
+    .case-main{font-size:25px;}
+    .panel-input.alnum #candStrip,
+    .panel-input.nine-abc #candStrip{flex:none; height:46px;}
     .strip-zh{font-size:26px;}
     .strip-exact{font-size:20px;}
-    .panel-input.alnum #qwerty{flex:1; min-height:0; margin-top:6px; gap:4px;}
-    .panel-input.alnum.qcollapsed #qwerty{flex:none;}
+    .panel-input.alnum{justify-content:flex-end;}
+    .panel-input.alnum #qwerty{flex:none; height:292px; margin-top:7px; gap:5px;}
     .q-row{flex:1; min-height:0;}
     .q-key{min-height:0; box-shadow:0 2px 0 #101216;}
-    .q-rad{font-size:14px;}
-    .q-letter{font-size:16px;}
-    .q-num{font-size:17px;}
-    .q-sym{font-size:16px;}
-    .q-fn{font-size:15px;}
-    .q-enter{font-size:20px;}
-    .q-expand{min-height:40px;}
+    .q-rad{font-size:16px;}
+    .q-letter{font-size:19px;}
+    .q-num{font-size:20px;}
+    .q-sym{font-size:19px;}
+    .q-fn{font-size:16px;}
+    .q-enter{font-size:22px;}
 
     details.help{flex:none; margin-top:8px; padding:0 16px;}
     details.help summary{padding:8px 0; min-height:38px; font-size:16px;}
@@ -919,8 +1019,8 @@
 <main>
   <div class="toolbar" id="toolbar">
     <div class="seg" id="modeSeg" role="group" aria-label="輸入模式">
-      <button type="button" id="modeStroke" aria-pressed="true">筆劃</button>
-      <button type="button" id="modeAlnum" aria-pressed="false">英數+倉頡</button>
+      <button type="button" id="modeNine" aria-pressed="true">九格</button>
+      <button type="button" id="modeCj" aria-pressed="false">倉頡速成</button>
     </div>
     <div class="spacer"></div>
     <span class="count" id="count">0 字</span>
@@ -943,6 +1043,14 @@
     </section>
 
     <section class="panel panel-input" id="panelInput" aria-label="九宮格輸入">
+      <div id="nineSwitch" role="group" aria-label="九格功能">
+        <div class="seg nine-seg">
+          <button type="button" id="nineZh" aria-pressed="true">筆劃</button>
+          <button type="button" id="nineAbc" aria-pressed="false">英文</button>
+          <button type="button" id="nineNum" aria-pressed="false">數字</button>
+        </div>
+        <span id="nineHint">九格打中文</span>
+      </div>
       <div id="zhHead">
       <div class="composing">
         <span class="lab">筆劃</span>
@@ -963,8 +1071,8 @@
       <div id="pickbanner">先撳一劃，九宮格就會變成候選字同部首</div>
 
       <div id="candStrip" role="group" aria-label="候選行"></div>
-      <div id="t9Pad" role="group" aria-label="老式九宮格英數鍵盤"></div>
-      <div id="qwerty" role="group" aria-label="快速英文鍵盤（英文加速成倉頡）"></div>
+      <div id="t9Pad" role="group" aria-label="九宮格英文數字鍵盤"></div>
+      <div id="qwerty" role="group" aria-label="倉頡速成鍵盤"></div>
 
       <div class="keypad" id="keypad"></div>
 
@@ -1005,13 +1113,14 @@
       <ul>
         <li>唔肯定第一劃係咩？撳九宮格底行 <strong>＊萬用一劃</strong>，代表任何一劃，九格照樣變部首組俾你揀。</li>
         <li>用實體鍵盤：數字鍵撳九格對應位置（左上 <kbd>7</kbd>、中間 <kbd>5</kbd>、右下 <kbd>3</kbd>），<kbd>0</kbd> 係底行中間掣（選字／下一頁），<kbd>*</kbd> 下一組／上一頁。<kbd>Enter</kbd> 或 <kbd>Space</kbd>：揀候選字第一個。<kbd>Backspace</kbd>：退一步（冇筆劃時刪字）。<kbd>Esc</kbd>：取消。</li>
-        <li><strong>長按 ⌫ 刪字掣</strong>可以連續刪，唔使一下一下撳，鬆手即停。筆劃模式會先逐步退返（字表→部首組→筆劃）再刪字；英數模式會先刪打緊嘅英文，再刪已入嘅字。</li>
-        <li>標點有得撳：中文版面最底行有 <strong>， 、 。</strong> 同<strong>空格、換行</strong>掣，隨時撳得；撳<strong>換行</strong>會真係落下一行，浮動視窗會見到游標去咗新一行，上面仲會顯示而家第幾行。更多標點（？！：；「」…）電腦版喺文字區下面，手機版撳浮動視窗「全文」；用鍵盤打 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 亦會自動變中文標點。</li>
-        <li>打英文／數字：撳「英數+倉頡」模式（手機版喺上面浮動視窗「全文／複製」嗰行），版面分上下兩層，<strong>兩個鍵盤可以同時用</strong>，共用中間嗰行<strong>候選行</strong>。上面係<strong>大字老式九宮格</strong>（老人家睇得清）：<strong>英文模式只顯示大字英文</strong>（abc、def、ghi、jkl、mno、pqrs、tuv、wxyz），<strong>數字模式只顯示數字</strong>，唔會英數一齊出。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；左上角係標點（. , ? ! ' 輪住出），底行中間係<strong>空格</strong>，左面 ⏎ 係<strong>換行</strong>，右面 <strong>英/數</strong> 掣直接切換上面九宮格打英文定數字（掣下面寫住而家邊個模式）。下面係<strong>細字快速鍵盤</strong>：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤，⌄ 可以收起下面鍵盤令上面九宮格變大。中間候選行第一個係你打緊嘅英文，撳佢就入字；打一至兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），打三至五個字母就出<strong>倉頡全碼</strong>字（例如打 hqi「竹手戈」出「我」、打 oiar「人戈日口」出「倉」；未打晒全碼都會先出啱開頭嘅字，撳「›」睇下一頁），即係<strong>英文、速成、倉頡一齊用</strong>，好似手機嗰種合體鍵盤。打英文生字仲有<strong>中文聯想詞</strong>，例如打 apple 出「蘋果」同 🍎、打 cat 出「貓」同 🐱，撳佢即刻入中文詞，揀完中文嗰行變<strong>聯想字</strong>，行尾仲有<strong>「同音」</strong>掣，撳佢嗰行變同音字，撳一個即刻換走啱啱揀嗰個字，撳「›」睇下一頁同音字，撳「聯想」返去；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打。撳返「筆劃」就打中文。</li>
-        <li><strong>Emoji</strong>：筆劃模式撳底行左邊 😀、英數模式撳下面鍵盤底行 😀（或者候選行右邊 😀），下面會彈出 emoji 選擇，分常用、笑臉、手勢、心心、食物、動物、天氣、物件，撳一個即刻入字，可以連續撳幾個，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
-        <li><strong>日文假名</strong>：撳 <strong>あ</strong>（筆劃模式底行 😀 隔籬；英數模式下面鍵盤底行同候選行右邊都有），下面彈出假名選擇，分<strong>平假名、片假名、符號</strong>三頁，五十音咁排（あ行、か行、さ行…），連濁音（が、ざ、だ、ば）、半濁音（ぱ行）、細字（ゃ、ゅ、ょ、っ）同長音「ー」、日文標點「、。・「」」都有，每個假名下面仲有拼音（あ a、か ka、し shi）。撳一個即刻入字，可以連續撳幾個砌成日文詞，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
-        <li><strong>語音輸入</strong>：唔記得個字點打，撳 <strong>🎤</strong>（筆劃模式底行 あ 隔籬；英數模式下面鍵盤底行同候選行右邊都有；電腦版喺文字區下面「🎤 語音」），下面彈出語音頁即刻開始聽，<strong>預設粵語</strong>，上面可以揀<strong>國語、日文、英文</strong>，聽緊嗰陣轉語言都得。講嘅字定咗就自動入全文，撳紅色「停」或者「完成」停低，入面仲有 ⌫ 刪字改錯字。要用 Chrome／Edge／Safari 等支援語音辨識嘅瀏覽器，第一次用要允許咪高峰；辨識由瀏覽器做，Chrome 會將聲音傳去佢嘅伺服器辨識，唔撳 🎤 就唔會開咪。</li>
-        <li>手機版係<strong>固定一屏</strong>，短屏都夠位：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），「筆劃／英數+倉頡」同「全文／複製」喺同一行，畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載、清空同「點用？」說明。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，返到筆劃鍵先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
+        <li><strong>長按 ⌫ 刪字掣</strong>可以連續刪，唔使一下一下撳，鬆手即停。筆劃九格會先逐步退返（字表→部首組→筆劃）再刪字；英文九格同倉頡速成會先刪打緊嘅英文，再刪已入嘅字。</li>
+        <li>標點有得撳：九格版面最底行有 <strong>， 、 。</strong> 同<strong>空格、換行</strong>掣，隨時撳得；撳<strong>換行</strong>會真係落下一行，浮動視窗會見到游標去咗新一行，上面仲會顯示而家第幾行。更多標點（？！：；「」…）電腦版喺文字區下面，手機版撳浮動視窗「全文」；筆劃九格用實體鍵盤打 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 亦會自動變中文標點。</li>
+        <li>打英文／數字唔使去第二頁：第一頁九格上面有<strong>「筆劃／英文／數字」</strong>切換，撳「英文」九格即刻變<strong>大字老式英文九宮格</strong>（老人家睇得清），撳「數字」變大字數字九宮格，撳返「筆劃」打中文。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；每鍵右上角有佢嘅數字（好似 <strong>abc2</strong>、def3），<strong>連按到尾就會出嗰個數字</strong>（abc 撳四下出 2）。左上角係標點（. , ? ! ' 輪住出，連按到尾出 1），底行左邊 <strong>Aa</strong> 轉大小寫（撳一下大寫、再撳大寫鎖定、再撳返小寫，掣上面寫住而家邊種），中間係<strong>空格</strong>，右邊 ⌫ 刪字，換行喺最底行。九格上面嗰行<strong>候選行</strong>第一個係你打緊嘅英文，撳佢就入字，旁邊仲有速成字同英文聯想（打 apple 出「蘋果」🍎）。數字九格底行左邊係<strong>小數點</strong>，中間 0，右邊 ⌫。</li>
+        <li>第二頁<strong>「倉頡速成」</strong>（手機版喺上面浮動視窗「全文／複製」嗰行切換）而家係<strong>獨立一頁</strong>，唔再同九宮格疊埋，鍵盤保持正常形狀貼喺底部，唔會跟住高屏拉長，短屏都唔擠：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤。上面候選行第一個係你打緊嘅英文，撳佢就入字；打一至兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），打三至五個字母就出<strong>倉頡全碼</strong>字（例如打 hqi「竹手戈」出「我」、打 oiar「人戈日口」出「倉」；未打晒全碼都會先出啱開頭嘅字，撳「›」睇下一頁），即係<strong>英文、速成、倉頡一齊用</strong>，好似手機嗰種合體鍵盤。打英文生字仲有<strong>中文聯想詞</strong>，例如打 apple 出「蘋果」同 🍎、打 cat 出「貓」同 🐱，撳佢即刻入中文詞，揀完中文嗰行變<strong>聯想字</strong>，行尾仲有<strong>「同音」</strong>掣，撳佢嗰行變同音字，撳一個即刻換走啱啱揀嗰個字，撳「›」睇下一頁同音字，撳「聯想」返去；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打（大小寫跟鍵盤）。撳返「九格」就返第一頁。</li>
+        <li><strong>Emoji</strong>：九格版面撳最底行左邊 😀、倉頡速成版面撳鍵盤底行 😀（或者候選行右邊 😀），下面會彈出 emoji 選擇，分常用、笑臉、手勢、心心、食物、動物、天氣、物件，撳一個即刻入字，可以連續撳幾個，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
+        <li><strong>日文假名</strong>：撳 <strong>あ</strong>（九格版面最底行 😀 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有），下面彈出假名選擇，分<strong>平假名、片假名、符號</strong>三頁，五十音咁排（あ行、か行、さ行…），連濁音（が、ざ、だ、ば）、半濁音（ぱ行）、細字（ゃ、ゅ、ょ、っ）同長音「ー」、日文標點「、。・「」」都有，每個假名下面仲有拼音（あ a、か ka、し shi）。撳一個即刻入字，可以連續撳幾個砌成日文詞，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
+        <li><strong>語音輸入</strong>：唔記得個字點打，撳 <strong>🎤</strong>（九格版面最底行 あ 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有；電腦版喺文字區下面「🎤 語音」），下面彈出語音頁即刻開始聽，<strong>預設粵語</strong>，上面可以揀<strong>國語、日文、英文</strong>，聽緊嗰陣轉語言都得。講嘅字定咗就自動入全文，撳紅色「停」或者「完成」停低，入面仲有 ⌫ 刪字改錯字。要用 Chrome／Edge／Safari 等支援語音辨識嘅瀏覽器，第一次用要允許咪高峰；辨識由瀏覽器做，Chrome 會將聲音傳去佢嘅伺服器辨識，唔撳 🎤 就唔會開咪。</li>
+        <li>手機版係<strong>固定一屏</strong>，每一頁都只有一個鍵盤，短屏都夠位：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），「九格／倉頡速成」同「全文／複製」喺同一行，畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載、清空同「點用？」說明。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，返到筆劃鍵先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
         <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部首資料，再自行重新設計九宮格嘅對應邏輯。先撳一劃，九格變候選字同部首，撳部首縮窄再揀字；唔識部首亦可以逐劃打。收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
       </ul>
       <p class="small">九宮格筆劃輸入法：字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）嘅筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）同粵拼詞庫（rime-cantonese）整理；同音字按 rime-cantonese 上游粵拼單字表（CC BY 4.0）整理；倉頡全碼碼表源自開源 rime-cangjie 倉頡五代碼表（GPL），只保留本頁出到嘅字，同粵音同聲調先算同音，預設／常用讀音嘅同音字排先，罕見讀音嘅排後面。打字同字庫全部喺瀏覽器入面行；只有撳 🎤 用語音嗰陣，瀏覽器先會開咪做辨識（Chrome 會將聲音傳去佢嘅伺服器），唔用語音就唔會傳任何嘢出去。</p>
@@ -1180,7 +1289,8 @@ var floatToolsEl = document.getElementById("floatTools");
 var helpSummary = document.getElementById("helpSummary");
 var helpSummaryText = helpSummary.textContent;
 
-var mode = "stroke";       /* stroke | alnum */
+var mode = "nine";         /* nine （第一頁九格） | cj （第二頁倉頡速成） */
+var nineSub = "zh";        /* zh 筆劃 | abc 英文 | num 數字： what the nine-grid does */
 var composing = [];        /* tokens {glyph, pat} */
 var zhView = "stroke";     /* stroke | radical | char: what the nine keys show */
 var radicalFilter = 0;     /* chosen radical group, 0 = none */
@@ -1195,7 +1305,7 @@ var lastChar = "";
 var homoChar = "";         /* character whose homophones the grid shows, "" = not in 同音 view */
 var homoCaret = -1;        /* caret just after lastChar, so a homophone can replace it */
 var savedAssocPage = 0;    /* association page to return to from 同音 view */
-var enHomo = false;        /* alnum strip is showing homophones instead of associations */
+var enHomo = false;        /* candidate strip is showing homophones instead of associations */
 var enHomoPage = 0;
 var punctCycle = { list: ["？","！","、","：","；"], idx: -1, at: -1 };
 var enBuffer = "";         /* English being composed on the nine-grid, not yet in the text */
@@ -1203,8 +1313,7 @@ var enPendingKey = "";     /* key whose letter is still cycling */
 var enPendingIdx = -1;
 var enPendingUpper = false;
 var enPendingTimer = null;
-var enSub = "abc";         /* abc | num, toggled by the 英/數 key (upper pad only) */
-var enShift = 0;           /* 0 off | 1 next letter | 2 caps lock */
+var enShift = 0;           /* 0 小寫 | 1 next letter 大寫 | 2 caps lock 大寫鎖定 */
 var enLastWord = "";       /* last committed English word, for next-word suggestions */
 var finePointer = window.matchMedia("(pointer:fine)").matches;
 
@@ -1929,18 +2038,23 @@ function handleDigit(d){
   if (idx >= 0 && gridActions[idx]) gridActions[idx]();
 }
 
-/* ---------- alnum mode: big nine-grid on top, small QWERTY below ----------
-   Collage layout. Upper: old-style phone nine-grid in large type
-   (multi-tap letters 2 abc ... 9 wxyz, 1 punctuation), enter left of 0,
-   0 is space, and the 英/數 key right of 0 toggles the upper pad between
-   English and numbers directly. Lower: a compact QWERTY keyboard in
-   small type for fast input, 速成 radicals printed on the letter keys.
-   Both keyboards feed the same buffer and share the candidate strip
-   between them, like a phone keyboard: first the English being typed,
-   then Quick （速成） characters for a two-letter code, then English word
-   suggestions — so English and 速成 work at the same time from either
-   keyboard. Picking a Chinese character turns the strip into association
-   characters; picking an English word offers next-word suggestions. */
+/* ---------- English/number nine-grid + 倉頡速成 keyboard ----------
+   The nine-grid that used to sit on the second page now lives on
+   page one: the 筆劃／英文／數字 switch swaps what the nine keys do.
+   English is the old-style phone pad in large type (multi-tap letters
+   2 abc ... 9 wxyz, 1 punctuation), each key carrying its digit in
+   the corner (abc2) and giving that digit out if tapped past the
+   letters; Aa cycles 小寫 → 大寫 → 大寫鎖定， the centre key is 空格
+   and ⌫ sits bottom-right. Number mode is digits only, with 小數點
+   bottom-left. Page two is the independent 倉頡速成 QWERTY keyboard
+   (速成 radicals printed on the letter keys, ⇧ for capitals, ?123
+   symbols) with the whole page to itself.
+   Both feed the same buffer and share the candidate strip above
+   them, like a phone keyboard: first the English being typed, then
+   Quick （速成） characters for a two-letter code, 倉頡全碼 from three
+   letters, then English word suggestions. Picking a Chinese
+   character turns the strip into association characters; picking an
+   English word offers next-word suggestions. */
 var panelInput = document.getElementById("panelInput");
 var candStrip = document.getElementById("candStrip");
 var t9Pad = document.getElementById("t9Pad");
@@ -2140,7 +2254,7 @@ function enBackspace(){
   refocus();
 }
 function enPressDigit(k){
-  if (enSub === "num"){
+  if (nineSub === "num"){
     if (enBuffer) enCommitBuffer("");
     insertText(k);
     lastChar = ""; enHomo = false; enLastWord = "";
@@ -2188,8 +2302,8 @@ function stripLabel(text){
   candStrip.appendChild(d);
 }
 function renderStrip(){
-  /* keep the lower keyboard's backspace label in step with the buffer */
-  if (typeof qwertyCollapsed === "boolean") renderQwerty();
+  /* keep the 倉頡速成 keyboard's backspace label in step with the buffer */
+  renderQwerty();
   candStrip.innerHTML = "";
   if (enBuffer){
     var exact = stripBtn("strip-exact", "", "入「" + enBuffer + "」", function(){ enCommitBuffer(""); });
@@ -2298,9 +2412,9 @@ function renderStrip(){
   }
   var hint = document.createElement("div");
   hint.className = "strip-hint";
-  hint.textContent = enSub === "num"
-    ? "數字模式，撳英/數轉英文"
-    : "撳鍵入英文，候選喺呢行";
+  hint.textContent = mode === "cj"
+    ? "打字母，候選喺呢行"
+    : "連按入英文，候選喺呢行";
   candStrip.appendChild(hint);
   stripBtn("strip-voice-open", "🎤", "語音輸入（講嘢入字）", function(){ openVoice(); });
   stripBtn("strip-kana-open", "あ", "揀日文假名", function(){ openKana(); });
@@ -2317,56 +2431,99 @@ function t9KeyEl(cls, aria, onClick){
 }
 function renderT9Pad(){
   t9Pad.innerHTML = "";
-  T9_KEYS.forEach(function(def, i){
-    var colR = (i % 3 === 2);
-    var b = t9KeyEl(colR ? "col-r" : "",
-      enSub === "num" ? "數字 " + def.k
-        : "鍵 " + def.k + " " + def.letters + "（連按揀字母）",
+  T9_KEYS.forEach(function(def){
+    var b = t9KeyEl("",
+      nineSub === "num" ? "數字 " + def.k
+        : "鍵 " + def.letters + def.k + "（連按揀字母，連按到尾出數字 " + def.k + "）",
       (function(k){ return function(){ enPressDigit(k); }; })(def.k));
     if (enPendingKey === def.k) b.classList.add("pending");
-    if (enSub === "num"){
-      /* numbers mode: digit only */
+    if (nineSub === "num"){
+      /* number mode: digit only, large type */
       b.innerHTML = "<span class='t9-digit'>" + def.k + "</span>";
     } else {
-      /* English mode: letters only, large type, no digit */
+      /* English mode: letters large (upper or lower with the Aa key),
+         the key's digit in the corner like abc2; tapping past the
+         letters brings the digit itself out, highlighted here */
       var letters = def.letters.split("").map(function(c, ci){
         var label = (enShift > 0 && /[a-z]/.test(c)) ? c.toUpperCase() : c;
         var on = enPendingKey === def.k && enPendingIdx === ci;
         return on ? "<span class='on'>" + label + "</span>" : label;
       }).join("");
-      b.innerHTML = "<span class='t9-letters big'>" + letters + "</span>";
+      var digitOn = enPendingKey === def.k
+        && enPendingIdx === def.letters.length;
+      b.innerHTML = "<span class='t9-letters big'>" + letters + "</span>"
+        + "<span class='t9-num" + (digitOn ? " on" : "") + "'>" + def.k + "</span>";
     }
   });
-  /* bottom row: enter left of 0, 英/數 toggle right of 0 */
-  var enterBtn9 = t9KeyEl("enter-key", "換行", function(){ enEnter(); refocus(); });
-  enterBtn9.innerHTML = "<span class='fn-glyph'>⏎</span><span class='fn-name'>換行</span>";
+  /* bottom row: Aa 大小寫 (English) or 小數點 (numbers) on the left,
+     空格／0 in the middle, ⌫刪字 on the right; 換行 stays in the
+     bottom tools row under the grid, same place as 筆劃 mode */
+  if (nineSub === "num"){
+    var dotBtn9 = t9KeyEl("fn-key", "小數點", function(){ enPressSymbol("."); });
+    dotBtn9.innerHTML = "<span class='fn-glyph'>.</span><span class='fn-name'>小數點</span>";
+  } else {
+    var caseBtn9 = t9KeyEl("case-key",
+      enShift === 2 ? "而家大寫鎖定，撳一下返小寫"
+        : enShift === 1 ? "而家大寫（下一字母），撳一下鎖定大寫"
+        : "而家小寫，撳一下轉大寫",
+      function(){ cycleShift(); });
+    caseBtn9.setAttribute("aria-pressed", enShift > 0 ? "true" : "false");
+    caseBtn9.innerHTML = "<span class='case-main'>"
+      + (enShift === 2 ? "AA" : "Aa") + "</span>"
+      + "<span class='fn-name'>"
+      + (enShift === 2 ? "大寫鎖定" : enShift === 1 ? "大寫" : "小寫")
+      + "</span>";
+  }
   var zeroBtn9 = t9KeyEl("",
-    enSub === "num" ? "數字 0" : "空格",
+    nineSub === "num" ? "數字 0" : "空格",
     function(){ enPressDigit("0"); });
-  zeroBtn9.innerHTML = enSub === "num"
+  zeroBtn9.innerHTML = nineSub === "num"
     ? "<span class='t9-digit'>0</span>"
-    : "<span class='t9-space'>空格</span>";
-  var toggleBtn9 = t9KeyEl("toggle-key",
-    enSub === "num" ? "而家數字模式，撳一下轉返英文" : "而家英文模式，撳一下轉數字",
-    function(){ toggleEnSub(); });
-  toggleBtn9.setAttribute("aria-pressed", enSub === "num" ? "true" : "false");
-  toggleBtn9.innerHTML = "<span class='toggle-main'>英/數</span>" +
-    "<span class='toggle-state'>" + (enSub === "num" ? "而家：數字" : "而家：英文") + "</span>";
+    : "<span class='t9-space'>空格</span><span class='t9-num'>0</span>";
+  var delBtn9 = t9KeyEl("fn-key",
+    enBuffer ? "刪走打緊嘅字母（長按連刪）" : "刪字（長按連刪）",
+    function(){});
+  delBtn9.innerHTML = "<span class='fn-glyph'>⌫</span><span class='fn-name'>刪字</span>";
+  bindHoldDelete(delBtn9, enBackspace);
 }
-function toggleEnSub(){
+/* Aa key on the English nine-grid: each tap steps 小寫 → 大寫 (next
+   letter only) → 大寫鎖定 → 小寫， with the state written on the key,
+   so capitals never depend on a double-tap */
+function cycleShift(){
+  finalizePending();
+  enShift = (enShift + 1) % 3;
+  renderT9Pad(); renderQwerty(); renderStrip(); syncFloat();
+  refocus();
+}
+/* switch what page one's nine-grid does: 筆劃 / 英文 / 數字 */
+function setNineSub(sub){
+  if (sub === nineSub) return;
   if (enBuffer) enCommitBuffer("");
-  enSub = enSub === "num" ? "abc" : "num";
-  renderT9Pad(); renderStrip(); syncFloat();
+  nineSub = sub;
+  panelInput.classList.toggle("nine-abc", sub === "abc");
+  panelInput.classList.toggle("nine-num", sub === "num");
+  document.getElementById("nineZh").setAttribute("aria-pressed", sub === "zh" ? "true" : "false");
+  document.getElementById("nineAbc").setAttribute("aria-pressed", sub === "abc" ? "true" : "false");
+  document.getElementById("nineNum").setAttribute("aria-pressed", sub === "num" ? "true" : "false");
+  document.getElementById("nineHint").textContent =
+    sub === "abc" ? "連按揀字母，尾出數字"
+    : sub === "num" ? "撳數字入字"
+    : "九格打中文";
+  resetZh();
+  enHomo = false; enHomoPage = 0;
+  renderT9Pad(); renderStrip(); refresh(); syncFloat();
   refocus();
 }
 
-/* ---------- lower fast keyboard: small QWERTY, English + 速成 ----------
-   Letter keys carry their 速成 radical, like the phone keyboard in the
-   collage. Letters go into the same buffer as the nine-grid, so the
-   candidate strip offers the English word and 速成 characters together.
-   ?123 opens a symbol layer (⇧ there flips to a second symbol page);
-   ⌄ collapses this keyboard so the big nine-grid gets the height. */
-var qwertyCollapsed = false;
+/* ---------- 倉頡速成 keyboard: QWERTY on its own page ----------
+   Letter keys carry their 速成 radical, like the phone keyboard in
+   the collage. Letters go into the same buffer as the nine-grid, so
+   the candidate strip offers the English word and 速成／倉頡
+   characters together. ⇧ is capitals (double-tap locks), ?123 opens
+   a symbol layer (the flip key there shows a second symbol page).
+   With no nine-grid stacked above it any more, the keyboard keeps
+   a normal shape at the bottom of the page (height from the screen
+   width, capped for short phones) instead of stretching tall. */
 var qwertySym = false;
 var qwertySymPage = 0;
 var Q_SYM = [
@@ -2399,20 +2556,7 @@ function toggleShift(){
   refocus();
 }
 function renderQwerty(){
-  panelInput.classList.toggle("qcollapsed", qwertyCollapsed);
   qwertyEl.innerHTML = "";
-  if (qwertyCollapsed){
-    var ex = document.createElement("button");
-    ex.type = "button";
-    ex.className = "q-expand";
-    ex.textContent = "⌃ 快速英文鍵盤（英文＋速成倉頡）";
-    ex.setAttribute("aria-label", "展開下方快速英文鍵盤");
-    ex.addEventListener("click", function(){
-      qwertyCollapsed = false; renderQwerty(); refocus();
-    });
-    qwertyEl.appendChild(ex);
-    return;
-  }
   function row(cls){
     var r = document.createElement("div");
     r.className = "q-row" + (cls ? " " + cls : "");
@@ -2493,10 +2637,8 @@ function renderQwerty(){
       enBuffer ? "刪走打緊嘅字母（長按連刪）" : "刪字（長按連刪）", "⌫",
       function(){}, 1.5), enBackspace);
   }
-  /* bottom row: collapse, ?123, space, . , enter */
+  /* bottom row: ?123, emoji, kana, voice, space, . , enter */
   var rBot = row("");
-  key(rBot, "q-fn", "收起下方快速鍵盤，上面九宮格變大", "⌄",
-    function(){ qwertyCollapsed = true; renderQwerty(); refocus(); }, 1.1);
   key(rBot, "q-fn", qwertySym ? "返英文鍵盤" : "符號鍵盤",
     qwertySym ? "ABC" : "?123",
     function(){
@@ -2508,7 +2650,7 @@ function renderQwerty(){
   key(rBot, "q-fn", "揀日文假名（平假名、片假名）", "あ", function(){ openKana(); }, 1.0);
   key(rBot, "q-fn", "語音輸入（講嘢入字，粵語預設）", "🎤", function(){ openVoice(); }, 1.0);
   key(rBot, "", "空格", "<span class='q-space-label'>空格</span>",
-    function(){ enSpace(); refocus(); }, 1.6);
+    function(){ enSpace(); refocus(); }, 2.2);
   key(rBot, "", "句號", ".", function(){ enPressSymbol("."); });
   key(rBot, "", "逗號", ",", function(){ enPressSymbol(","); });
   key(rBot, "q-enter", "換行", "⏎",
@@ -3013,7 +3155,7 @@ document.addEventListener("visibilitychange", function(){
 /* ---------- responsive placement ----------
    Narrow: the textarea lives inside the floating window (shown by 全文),
    清空 sits in that expanded view next to 下載 (複製全文 stays hidden, the
-   floating 複製 covers it), the mode switch （筆劃／英數+速成） joins the
+   floating 複製 covers it), the page switch （九格／倉頡速成） joins the
    floating window's 全文／複製 row, and 點用？ moves inside the 全文 view —
    so there is no toolbar row under the floating window at all and the
    nine-grid gets the height, which a short phone screen needs. Wide:
@@ -3075,10 +3217,12 @@ function makePunct(container){
 makePunct(document.getElementById("punct"));
 makePunct(document.getElementById("floatPunct"));
 
-/* ---------- Chinese layout bottom row: ， 、 。 / space / enter ----------
-   Like punctuation, space and enter first commit the top candidate when a
-   character is being composed, then insert. */
+/* ---------- nine-grid bottom row: ， 、 。 / space / enter ----------
+   Like punctuation, space and enter first commit what is being
+   composed — the top candidate in 筆劃 mode, the English buffer in
+   英文 mode — then insert. */
 function zhInsert(str){
+  if (enBuffer){ enCommitBuffer(str); refresh(); return; }
   if (composing.length && candidates.length){
     var ch = candidates[0];
     resetZh();
@@ -3104,22 +3248,27 @@ document.getElementById("zhEnterBtn").addEventListener("click", function(){ zhIn
 /* ---------- toolbar / text tools ---------- */
 function setMode(m){
   if (m === mode) return;
-  if (mode === "alnum" && enBuffer) enCommitBuffer("");
+  if (enBuffer) enCommitBuffer("");
   mode = m;
-  panelInput.classList.toggle("alnum", m === "alnum");
-  document.getElementById("modeStroke").setAttribute("aria-pressed", m === "stroke" ? "true" : "false");
-  document.getElementById("modeAlnum").setAttribute("aria-pressed", m === "alnum" ? "true" : "false");
+  panelInput.classList.toggle("alnum", m === "cj");
+  document.getElementById("modeNine").setAttribute("aria-pressed", m === "nine" ? "true" : "false");
+  document.getElementById("modeCj").setAttribute("aria-pressed", m === "cj" ? "true" : "false");
   resetZh();
   enHomo = false; enHomoPage = 0;
-  if (m === "alnum"){ renderT9Pad(); renderQwerty(); renderStrip(); }
-  toast(m === "alnum"
-    ? "英數+倉頡模式：上面大九宮格連按入英文，下面細鍵盤快速入，候選行有速成、倉頡同英文聯想。"
-    : "筆劃模式：先撳一劃，九宮格變候選字同部首。");
+  renderT9Pad(); renderQwerty(); renderStrip();
+  toast(m === "cj"
+    ? "倉頡速成：打字母，候選行有速成、倉頡同英文聯想。"
+    : nineSub === "abc" ? "九格英文：連按揀字母，連按到尾出數字，Aa 轉大小寫。"
+    : nineSub === "num" ? "九格數字：撳數字入字。"
+    : "九格筆劃：先撳一劃，九宮格變候選字同部首。");
   refresh();
   refocus();
 }
-document.getElementById("modeStroke").addEventListener("click", function(){ setMode("stroke"); });
-document.getElementById("modeAlnum").addEventListener("click", function(){ setMode("alnum"); });
+document.getElementById("modeNine").addEventListener("click", function(){ setMode("nine"); });
+document.getElementById("modeCj").addEventListener("click", function(){ setMode("cj"); });
+document.getElementById("nineZh").addEventListener("click", function(){ setNineSub("zh"); });
+document.getElementById("nineAbc").addEventListener("click", function(){ setNineSub("abc"); });
+document.getElementById("nineNum").addEventListener("click", function(){ setNineSub("num"); });
 
 var floatCopyBtn = document.getElementById("floatCopyBtn");
 function doCopy(btn){
@@ -3231,12 +3380,12 @@ clearBtn.addEventListener("click", function(){
 });
 
 function insertSpace(){
-  if (mode === "stroke") zhInsert(" ");
-  else enSpace();
+  if (mode === "cj" || nineSub === "abc") enSpace();
+  else zhInsert(" ");
 }
 function insertEnter(){
-  if (mode === "stroke") zhInsert("\n");
-  else { enEnter(); refresh(); }
+  if (mode === "cj" || nineSub === "abc"){ enEnter(); refresh(); }
+  else zhInsert("\n");
 }
 bindHoldDelete(document.getElementById("delBtn"), deleteBeforeCaret);
 document.getElementById("spaceBtn").addEventListener("click", insertSpace);
@@ -3270,7 +3419,11 @@ var PUNCT_MAP = { ",":"，", ".":"。", "?":"？", "!":"！", ";":"；", ":":"�
 document.addEventListener("keydown", function(e){
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   if (narrowMQ.matches && document.activeElement === textEl) return;
-  if (mode === "alnum"){
+  if (mode === "cj" || nineSub !== "zh"){
+    /* 倉頡速成 page and the English/number nine-grid: letters go to
+       the buffer (with their physical-keyboard case), digits multi-tap
+       on the English nine-grid like its on-screen keys and go straight
+       in everywhere else */
     var ak = e.key;
     if (ak === "Backspace"){ e.preventDefault(); enBackspace(); return; }
     if (ak === "Escape"){
@@ -3281,7 +3434,9 @@ document.addEventListener("keydown", function(e){
     if (ak === " "){ e.preventDefault(); enSpace(); return; }
     if (ak.length === 1){
       e.preventDefault();
-      if (/[A-Za-z]/.test(ak)){
+      if (mode === "nine" && nineSub === "abc" && /^[0-9]$/.test(ak)){
+        enPressDigit(ak);
+      } else if (/[A-Za-z]/.test(ak) && nineSub !== "num"){
         finalizePending();
         enBuffer += ak;
         renderStrip(); renderT9Pad(); syncFloat();
