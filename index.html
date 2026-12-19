@@ -448,6 +448,64 @@
     .key .name{white-space:nowrap; font-size:12px; line-height:1.15;}
     .key.wide .glyph,.key .glyph.small{font-size:min(16px,2.6svh); line-height:1.15;}
     .key.fn .glyph{font-size:min(21px,3.2svh);}
+    /* radical-group keys on phones: the browser chrome (new Chrome UI
+       with its bottom bar) can leave each key only ~50px tall, and the
+       absolute-positioned big char / examples / radical / count all
+       landed on top of each other. Lay the key out as a small grid
+       instead — big char top-left, count and key number top-right,
+       examples bottom-left, radical bottom-right — with type sized to
+       the viewport height, so the four parts can never overlap however
+       short the key gets. */
+    .key.group{
+      display:grid; padding:4px 8px 5px; column-gap:4px; row-gap:1px;
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-rows:minmax(0,1fr) auto;
+      grid-template-areas:"rep cnt" "ex rad";
+    }
+    /* key number is for physical keyboards; on a phone it only steals
+       width from the count, so it goes away here */
+    .key.group .pos2,.key.char .pos2{display:none;}
+    .key.group .rep{
+      position:static; grid-area:rep; align-self:start; justify-self:start;
+      font-size:clamp(23px,4svh,34px); line-height:1.05;
+    }
+    .key.group .cnt{
+      position:static; grid-area:cnt; align-self:start; justify-self:end;
+      padding-top:3px; font-size:11px; line-height:1.1;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+    }
+    .key.group .pos2{
+      position:static; grid-area:pos; align-self:start; justify-self:end;
+      padding-top:2px; font-size:11px; line-height:1.1;
+    }
+    .key.group .ex{
+      position:static; grid-area:ex; align-self:end; justify-self:start;
+      max-width:100%; font-size:clamp(11px,1.9svh,14px); line-height:1.15;
+      letter-spacing:1px;
+    }
+    .key.group .rad{
+      position:static; grid-area:rad; align-self:end; justify-self:end;
+      font-size:clamp(19px,3.3svh,27px); line-height:1.05;
+    }
+    /* char-table keys: same treatment, big char left, radical lower-right */
+    .key.char{
+      display:grid; padding:4px 8px 5px; column-gap:4px;
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-rows:auto minmax(0,1fr);
+      grid-template-areas:"big pos" "big rad";
+    }
+    .key.char .bigchar{
+      grid-area:big; align-self:center; justify-self:start;
+      font-size:clamp(28px,5svh,42px); line-height:1.05;
+    }
+    .key.char .pos2{
+      position:static; grid-area:pos; align-self:start; justify-self:end;
+      font-size:11px; line-height:1.1;
+    }
+    .key.char .rad.small{
+      position:static; grid-area:rad; align-self:end; justify-self:end;
+      font-size:clamp(16px,2.8svh,22px); line-height:1.05;
+    }
     .fbtn{min-width:58px;}
     #floatCopyBtn{min-width:78px;}
     #floatText{height:52px; min-height:52px; line-height:1.35;}
