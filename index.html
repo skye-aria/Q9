@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>九宮格筆劃輸入法</title>
-<meta name="description" content="九宮格筆劃輸入法：第一頁九格可以切換筆劃、英文、數字——先按筆劃，九宮格鍵變成候選字與部首分組，再按部首縮窄出字，揀完字有聯想字，撳「同音」仲可以睇同音字即刻替換；英文九格連按揀字母（abc 連按到尾出 2），有大小寫切換；第二頁係獨立倉頡速成鍵盤，有速成加倉頡全碼、英文聯想中文詞、emoji、日文假名同語音輸入（粵語預設，仲有國語、日文、英文，唔記得點打就講嘢入字）。版面為短屏手機縮短。使用開源中文字庫的筆順、部首與粵音資料，自行設計對應邏輯。" />
+<meta name="description" content="九宮格筆劃輸入法：第一頁九格可以切換筆劃、英文、數字——先按筆劃，九宮格鍵變成候選字與部首分組，再按部首縮窄出字，揀完字有聯想字，撳「同音」仲可以睇同音字即刻替換；英文九格連按揀字母（abc 連按到尾出 2），有大小寫切換；第二頁係獨立倉頡速成鍵盤，有速成加倉頡全碼、英文聯想中文詞、emoji、日文假名同羅馬字速音、語音輸入（粵語預設，仲有國語、日文、英文，唔記得點打就講嘢入字）。版面為短屏手機縮短。使用開源中文字庫的筆順、部首與粵音資料，自行設計對應邏輯。" />
 <style>
   /* always the dark layout, on every device — do not follow the
      system light/dark setting (a laptop in light mode showed white) */
@@ -65,6 +65,10 @@
   #strokes .none{font-size:16px; letter-spacing:0; color:var(--muted); font-weight:400;}
   .mini{border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:8px; padding:7px 12px; min-height:38px; font-weight:700;}
   .mini:disabled{opacity:.45; cursor:default;}
+  /* 返筆劃 exit in the merged header line: same blue as the 筆劃
+     segment key, so the way back to the basic nine-grid is obvious
+     without adding a row */
+  .mini.exit{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
 
   .candhead{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
   .candhead .title{font-weight:800; font-size:16px;}
@@ -308,6 +312,51 @@
   .kana-cell .r{font-size:11px; line-height:1.2; color:#8b95a5; font-weight:700;}
   .kana-cell:active .r{color:#dbeafe;}
   .kana-gap{min-height:54px;}
+  /* romaji 速音 inside the kana sheet: type romaji on its own QWERTY
+     keys and watch the kana build up, then 入字. It lives in the
+     overlay, so the one-screen layout underneath never grows. */
+  #emojiPanel,#kanaPanel,#voicePanel{
+    max-height:calc(100dvh - 20px); overflow-y:auto; overscroll-behavior:contain;
+  }
+  #romajiBox{margin-top:8px;}
+  #romajiBox[hidden]{display:none;}
+  #romajiDisplay{
+    min-height:54px; background:#0f1115; border:1px solid #2a2f37;
+    border-radius:10px; padding:8px 12px; font-size:27px; line-height:1.35;
+    font-weight:700; color:#f2f5f9; word-break:break-all;
+  }
+  #romajiDisplay .pending{
+    color:#eda9e4; text-decoration:underline; text-underline-offset:4px;
+    font-size:22px;
+  }
+  #romajiDisplay.empty{
+    color:#8b95a5; font-size:15px; font-weight:700;
+    display:flex; align-items:center;
+  }
+  #romajiBar{display:flex; align-items:center; gap:8px; margin-top:8px;}
+  .romaji-seg{flex:none; background:#23272f; border-color:#2a2f37;}
+  .romaji-seg button{padding:5px 13px; min-height:34px; font-size:14px; color:#c3ccd8;}
+  .romaji-seg button[aria-pressed="true"]{background:#2f6fb2; color:#ffffff;}
+  #romajiHint{
+    flex:1; min-width:0; color:#8b95a5; font-size:13px; font-weight:700;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right;
+  }
+  #romajiKeys{margin-top:8px; display:flex; flex-direction:column; gap:5px;
+    user-select:none; -webkit-user-select:none;}
+  .romaji-row{display:flex; gap:5px;}
+  .romaji-key{
+    flex:1 1 0; min-width:0; min-height:48px; overflow:hidden; white-space:nowrap;
+    border-radius:8px; border:1px solid #454c57; background:#454b54; color:#f2f5f9;
+    box-shadow:0 3px 0 #101216; padding:2px 1px; font-size:20px; font-weight:600;
+  }
+  .romaji-key:active{transform:translateY(2px); box-shadow:0 1px 0 #101216; background:#565e69;}
+  .romaji-key.fn{background:#30363f; font-size:16px; font-weight:800;}
+  .romaji-key.fn:active{background:#3d434c;}
+  .romaji-key.commit{
+    background:#2f6fb2; border-color:#2f6fb2; color:#ffffff;
+    font-size:19px; font-weight:800;
+  }
+  .romaji-key.commit:active{background:#3a7fc4;}
   /* voice sheet: language tabs （粵語 default), one big mic button,
      status line and a live preview of what was heard */
   #voiceLangs{display:flex; gap:6px; margin-top:10px;}
@@ -873,6 +922,43 @@
     .key.wide .glyph,.key .glyph.small{font-size:15px;}
     #floatEditWrap textarea{height:80px;}
   }
+  /* ---- extremely short portrait fallback (about 520px tall and
+     under): the twelve keys (nine-grid + its bottom row, on the
+     筆劃 page and the 英文／數字 page alike) shrink in proportion
+     instead of going flat. The keypad keeps taking all the height
+     left for it, but for every pixel the screen is under 520px
+     its width gives up the same proportion of the full width it
+     has at 520px (the factor is that full width over the keypad
+     height left at 520px, once the fixed rows around it are
+     counted), so at 520px it is still exactly full width on any
+     phone and below that it narrows smoothly, staying against
+     the left edge with the spare width empty on the right. Type
+     that had a floor size or followed the width now follows the
+     height too, so the labels scale with the keys. Above 520px,
+     in landscape (already side by side) and on desktop (already
+     scaled as one canvas) nothing changes. */
+  @media (max-width:900px) and (orientation:portrait) and (max-height:520px){
+    .panel-input .keypad{
+      align-self:flex-start;
+      width:min(100%,calc(100vw - 36px - (520px - 100svh) * 1.28));
+    }
+    .panel-input.nine-abc #t9Pad{
+      align-self:flex-start;
+      width:min(100%,calc(100vw - 36px - (520px - 100svh) * 1.33));
+    }
+    .panel-input.nine-num #t9Pad{
+      align-self:flex-start;
+      width:min(100%,calc(100vw - 36px - (520px - 100svh) * 1.15));
+    }
+    .key.group .rep{font-size:min(28px,6svh);}
+    .key.group .rad{font-size:min(22px,4.8svh);}
+    .key.char .bigchar{font-size:min(32px,7svh);}
+    .key.char .rad.small{font-size:min(18px,4svh);}
+    .key.stroke .glyph{font-size:min(26px,5.6svh);}
+    .key.center .glyph.small{font-size:min(22px,4.2svh);}
+    .key.fn .glyph.small{font-size:min(18px,3.5svh);}
+    .key .name{font-size:min(12px,2.6svh);}
+  }
   @media (max-width:380px){
     #clearBtn{min-width:88px; padding:8px 8px;}
     details.help summary{font-size:14px; padding:8px 2px;}
@@ -1045,7 +1131,7 @@
     <section class="panel panel-input" id="panelInput" aria-label="九宮格輸入">
       <div id="nineSwitch" role="group" aria-label="九格功能">
         <div class="seg nine-seg">
-          <button type="button" id="nineZh" aria-pressed="true">筆劃</button>
+          <button type="button" id="nineZh" aria-pressed="true" aria-label="筆劃（再撳一次變返基本九格）">筆劃</button>
           <button type="button" id="nineAbc" aria-pressed="false">英文</button>
           <button type="button" id="nineNum" aria-pressed="false">數字</button>
         </div>
@@ -1078,7 +1164,7 @@
 
       <div id="zhTools" role="group" aria-label="emoji、日文假名、語音輸入、常用標點、空格與換行">
         <button type="button" class="zh-key emoji" id="zhEmojiBtn" aria-label="揀 emoji">😀</button>
-        <button type="button" class="zh-key kana" id="zhKanaBtn" aria-label="揀日文假名（平假名、片假名）">あ</button>
+        <button type="button" class="zh-key kana" id="zhKanaBtn" aria-label="日文假名同羅馬字速音（平假名、片假名）">あ</button>
         <button type="button" class="zh-key voice" id="zhVoiceBtn" aria-label="語音輸入（講嘢入字，粵語預設）" title="語音輸入">🎤</button>
         <button type="button" class="zh-key" data-punct="，" aria-label="插入逗號">，</button>
         <button type="button" class="zh-key" data-punct="、" aria-label="插入頓號">、</button>
@@ -1097,7 +1183,7 @@
         <li><strong>先撳一劃</strong>：九個鍵各代表一種筆劃或部件特徵：<kbd>7</kbd> 一（橫）、<kbd>8</kbd> 丨（豎）、<kbd>9</kbd> 丿（撇）、<kbd>4</kbd> 丶（點／捺）、<kbd>5</kbd> 乙（折）、<kbd>6</kbd> 口、<kbd>1</kbd> 十、<kbd>2</kbd> 乂、<kbd>3</kbd> 冂。部件鍵（口、十、乂、冂）一撳代表嗰個部件嘅幾劃，例如「唔、嘅」呢啲口字旁嘅字，先撳 <kbd>6</kbd> 口就快好多。可以用滑鼠撳，亦可以用鍵盤數字鍵。</li>
         <li>撳完一劃，<strong>九宮格鍵即刻變成候選字同部首</strong>：每個鍵左上大字係嗰組最常用嘅字，右下係<strong>部首</strong>（手機版只顯示大字同部首，版面乾淨啲；電腦版左下仲有同組其他字）。<strong>撳部首鍵就縮窄</strong>，九格變成嗰個部首嘅字表，再撳想要嘅字就出字。部首組太多嘅話，撳 <kbd>＊</kbd>「下一組」翻組，常用字同常用部首會排喺頭一頁（例如撳「口」，第一頁就見到「中」嗰鍵）。</li>
         <li>如果大字正正係想要嘅字，撳底行中間<strong>「選字」</strong>，再撳嗰個鍵就直接出大字；撳返「縮窄」就變回撳部首縮窄。九宮格上面一行會顯示而家打到邊（例如「筆劃 口 › 田部 候選字 1/4頁」），右邊「逐劃／部首」掣可以轉打法。</li>
-        <li>揀完一個字，<strong>九宮格即刻變聯想字</strong>（跟住最常用嘅字），撳佢就得，撳底行中間「下一頁」仲有更多（例如揀「台」，第一個聯想就係「灣」）；想打下一個字，撳 ⌫ 或者上面「筆劃」就返去筆劃鍵。揀錯字或者個字打唔出，可以先揀一個<strong>同音字</strong>頂住，再撳底行左邊紫色<strong>「同音」</strong>掣，九格即刻變成嗰個字嘅同音字（同粵音、同聲調，常用嘅排先），撳想要嗰個就<strong>即刻換走</strong>啱啱揀嗰個字，唔使刪咗重打；撳「下一頁」睇更多同音字，撳左邊「‹ 聯想」或者 ⌫ 就返去聯想字。唔識個字係咩部首？撳上面「<strong>逐劃</strong>」可以跟筆順一劃一劃打落去，撳返「部首」就用返部首分組。</li>
+        <li>揀完一個字，<strong>九宮格即刻變聯想字</strong>（跟住最常用嘅字），撳佢就得，撳底行中間「下一頁」仲有更多（例如揀「台」，第一個聯想就係「灣」）；想打下一個字，撳上面藍色<strong>「筆劃」掣再撳一次</strong>，或者右邊藍色<strong>「返筆劃」</strong>掣，就即刻變返基本九格（上面嗰行會寫住「撳筆劃返基本九格」提你，唔使加高版面）；打緊部首組或者字表嗰陣撳藍色「筆劃」一樣即刻返基本九格。撳 ⌫ 就只係退一步，仲留住聯想字。揀錯字或者個字打唔出，可以先揀一個<strong>同音字</strong>頂住，再撳底行左邊紫色<strong>「同音」</strong>掣，九格即刻變成嗰個字嘅同音字（同粵音、同聲調，常用嘅排先），撳想要嗰個就<strong>即刻換走</strong>啱啱揀嗰個字，唔使刪咗重打；撳「下一頁」睇更多同音字，撳左邊「‹ 聯想」或者 ⌫ 就返去聯想字。唔識個字係咩部首？撳上面「<strong>逐劃</strong>」可以跟筆順一劃一劃打落去，撳返「部首」就用返部首分組。</li>
         <li>打完按<strong>「複製」</strong>（電腦版「複製全文」），去 WhatsApp／電郵／文件嗰度貼上（電腦按 <kbd>Ctrl</kbd>+<kbd>V</kbd>）。</li>
       </ol>
       <div class="ex">
@@ -1118,7 +1204,7 @@
         <li>打英文／數字唔使去第二頁：第一頁九格上面有<strong>「筆劃／英文／數字」</strong>切換，撳「英文」九格即刻變<strong>大字老式英文九宮格</strong>（老人家睇得清），撳「數字」變大字數字九宮格，撳返「筆劃」打中文。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；每鍵右上角有佢嘅數字（好似 <strong>abc2</strong>、def3），<strong>連按到尾就會出嗰個數字</strong>（abc 撳四下出 2）。左上角係標點（. , ? ! ' 輪住出，連按到尾出 1），底行左邊 <strong>Aa</strong> 轉大小寫（撳一下大寫、再撳大寫鎖定、再撳返小寫，掣上面寫住而家邊種），中間係<strong>空格</strong>，右邊 ⌫ 刪字，換行喺最底行。九格上面嗰行<strong>候選行</strong>第一個係你打緊嘅英文，撳佢就入字，旁邊仲有速成字同英文聯想（打 apple 出「蘋果」🍎）。數字九格底行左邊係<strong>小數點</strong>，中間 0，右邊 ⌫。</li>
         <li>第二頁<strong>「倉頡速成」</strong>（手機版喺上面浮動視窗「全文／複製」嗰行切換）而家係<strong>獨立一頁</strong>，唔再同九宮格疊埋，鍵盤保持正常形狀貼喺底部，唔會跟住高屏拉長，短屏都唔擠：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤。上面候選行第一個係你打緊嘅英文，撳佢就入字；打一至兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），打三至五個字母就出<strong>倉頡全碼</strong>字（例如打 hqi「竹手戈」出「我」、打 oiar「人戈日口」出「倉」；未打晒全碼都會先出啱開頭嘅字，撳「›」睇下一頁），即係<strong>英文、速成、倉頡一齊用</strong>，好似手機嗰種合體鍵盤。打英文生字仲有<strong>中文聯想詞</strong>，例如打 apple 出「蘋果」同 🍎、打 cat 出「貓」同 🐱，撳佢即刻入中文詞，揀完中文嗰行變<strong>聯想字</strong>，行尾仲有<strong>「同音」</strong>掣，撳佢嗰行變同音字，撳一個即刻換走啱啱揀嗰個字，撳「›」睇下一頁同音字，撳「聯想」返去；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打（大小寫跟鍵盤）。撳返「九格」就返第一頁。</li>
         <li><strong>Emoji</strong>：九格版面撳最底行左邊 😀、倉頡速成版面撳鍵盤底行 😀（或者候選行右邊 😀），下面會彈出 emoji 選擇，分常用、笑臉、手勢、心心、食物、動物、天氣、物件，撳一個即刻入字，可以連續撳幾個，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
-        <li><strong>日文假名</strong>：撳 <strong>あ</strong>（九格版面最底行 😀 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有），下面彈出假名選擇，分<strong>平假名、片假名、符號</strong>三頁，五十音咁排（あ行、か行、さ行…），連濁音（が、ざ、だ、ば）、半濁音（ぱ行）、細字（ゃ、ゅ、ょ、っ）同長音「ー」、日文標點「、。・「」」都有，每個假名下面仲有拼音（あ a、か ka、し shi）。撳一個即刻入字，可以連續撳幾個砌成日文詞，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
+        <li><strong>日文假名</strong>：撳 <strong>あ</strong>（九格版面最底行 😀 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有），下面彈出假名選擇，分<strong>平假名、片假名、速音、符號</strong>四頁，五十音咁排（あ行、か行、さ行…），連濁音（が、ざ、だ、ば）、半濁音（ぱ行）、細字（ゃ、ゅ、ょ、っ）同長音「ー」、日文標點「、。・「」」都有，每個假名下面仲有拼音（あ a、か ka、し shi）。撳一個即刻入字，可以連續撳幾個砌成日文詞。<strong>速音</strong>就係用<strong>羅馬字打假名</strong>：入面有個英文鍵盤，打 <strong>ka</strong> 出か、<strong>shi</strong> 出し、<strong>arigatou</strong> 出ありがとう，上面即刻睇到砌緊嘅假名（未打完嘅拼音會粉紅色底線住），可以揀平假名定片假名（katakana 打法一樣，例如 <strong>ra-men</strong> 出ラーメン，<strong>-</strong> 係長音ー）；促音打雙子音（<strong>kk</strong> 出っk、gakkou 出がっこう），ん打 <strong>n</strong>（kanni 出かんに），細字ゃゅょ打 <strong>kya</strong> 嗰種（kyou 出きょう）。打好撳藍色<strong>「入字」</strong>入全文，唔使收起，可以即刻打下一個詞；撳「空格」入字加空格，⌫ 刪拼音，冇拼音嗰陣 ⌫ 就刪已入嘅字。撳「完成」或者撳出面收起。</li>
         <li><strong>語音輸入</strong>：唔記得個字點打，撳 <strong>🎤</strong>（九格版面最底行 あ 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有；電腦版喺文字區下面「🎤 語音」），下面彈出語音頁即刻開始聽，<strong>預設粵語</strong>，上面可以揀<strong>國語、日文、英文</strong>，聽緊嗰陣轉語言都得。講嘅字定咗就自動入全文，撳紅色「停」或者「完成」停低，入面仲有 ⌫ 刪字改錯字。要用 Chrome／Edge／Safari 等支援語音辨識嘅瀏覽器，第一次用要允許咪高峰；辨識由瀏覽器做，Chrome 會將聲音傳去佢嘅伺服器辨識，唔撳 🎤 就唔會開咪。</li>
         <li>手機版係<strong>固定一屏</strong>，每一頁都只有一個鍵盤，短屏都夠位：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），「九格／倉頡速成」同「全文／複製」喺同一行，畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載、清空同「點用？」說明。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，返到筆劃鍵先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
         <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部首資料，再自行重新設計九宮格嘅對應邏輯。先撳一劃，九格變候選字同部首，撳部首縮窄再揀字；唔識部首亦可以逐劃打。收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
@@ -1151,6 +1237,17 @@
     </div>
     <div id="kanaTabs" role="group" aria-label="假名分類"></div>
     <div id="kanaGrid"></div>
+    <div id="romajiBox" hidden>
+      <div id="romajiDisplay" class="empty" aria-live="polite">打羅馬字，假名喺度出現</div>
+      <div id="romajiBar">
+        <div class="seg romaji-seg" role="group" aria-label="平假名定片假名">
+          <button type="button" id="romajiHira" aria-pressed="true" aria-label="速音出平假名">平假名</button>
+          <button type="button" id="romajiKata" aria-pressed="false" aria-label="速音出片假名">片假名</button>
+        </div>
+        <span id="romajiHint">ka→か　shi→し　n→ん</span>
+      </div>
+      <div id="romajiKeys" role="group" aria-label="羅馬字鍵盤"></div>
+    </div>
   </div>
 </div>
 
@@ -1261,6 +1358,7 @@ var POS = ["7","8","9","4","5","6","1","2","3"]; /* grid order -> key label */
 
 var textEl = document.getElementById("text");
 var strokesEl = document.getElementById("strokes");
+var nineHintEl = document.getElementById("nineHint");
 var candTitle = document.getElementById("candTitle");
 var candInfo = document.getElementById("candinfo");
 var pickBanner = document.getElementById("pickbanner");
@@ -1573,7 +1671,7 @@ function groupPageCount(){ return Math.max(1, Math.ceil(groups.length / 9)); }
 
 function viewToggleLabel(){
   if (!composing.length)
-    return zhView === "char" ? "筆劃" : (homoChar ? "同音" : "字表");
+    return zhView === "char" ? "返筆劃" : (homoChar ? "同音" : "字表");
   if (radicalFilter) return zhView === "char" ? "逐劃" : "字表";
   return zhView === "radical" ? "逐劃" : "部首";
 }
@@ -1635,7 +1733,11 @@ function renderCandidates(){
     ? groupPage >= groupPageCount() - 1 : page >= pageCount() - 1;
   document.getElementById("prevPageBtn").disabled = atFirst;
   document.getElementById("nextPageBtn").disabled = atLast;
-  document.getElementById("viewToggleBtn").textContent = viewToggleLabel();
+  var viewToggleBtn = document.getElementById("viewToggleBtn");
+  viewToggleBtn.textContent = viewToggleLabel();
+  /* the exit back to the basic nine-grid wears the same blue as the
+     筆劃 segment key, in the same header line — no extra row */
+  viewToggleBtn.classList.toggle("exit", viewToggleBtn.textContent === "返筆劃");
 
   /* no candidate strip above the grid any more: the nine keys
      themselves show the radical groups, the character table, or the
@@ -1665,6 +1767,12 @@ function renderStrokes(){
   backStrokeBtn.textContent = backLabel;
   backStrokeBtn.setAttribute("aria-label", backLabel + "（長按連刪）");
   document.getElementById("cancelBtn").disabled = !composing.length && zhView === "stroke";
+  /* same switch row, no extra height: while the grid is showing
+     associations / homophones / a radical table instead of the basic
+     stroke keys, the hint says how to get back */
+  if (nineSub === "zh")
+    nineHintEl.textContent = (!composing.length && zhView === "stroke" && !homoChar)
+      ? "九格打中文" : "撳筆劃返基本九格";
 }
 function renderAll(){ renderStrokes(); renderCandidates(); renderKeypad(); }
 function refresh(){ computeCandidates(); renderAll(); }
@@ -1673,6 +1781,20 @@ function resetZh(){
   composing = []; radicalFilter = 0; zhView = "stroke";
   strokeLock = false; selectMode = false; page = 0; groupPage = 0;
   homoChar = "";
+}
+/* pressing the blue 筆劃 key again (or the blue 返筆劃 key in the
+   header line) always lands back on the basic stroke nine-grid,
+   from association characters, homophones, a radical table or
+   mid-composing — the exit the user could not find after picking
+   a character. ⌫ stays the softer one-step-back that keeps the
+   association table one tap away. */
+function exitToBasicNine(){
+  if (enBuffer) enCommitBuffer("");
+  resetZh();
+  lastChar = ""; enHomo = false; enHomoPage = 0;
+  punctCycle.idx = -1;
+  refresh(); renderStrip(); syncFloat();
+  refocus();
 }
 function pickChar(ch){
   resetZh();
@@ -1773,7 +1895,8 @@ function pickGroup(rad){
 function toggleView(){
   selectMode = false;
   if (!composing.length){
-    zhView = zhView === "char" ? "stroke" : "char";
+    if (zhView === "char"){ exitToBasicNine(); return; }
+    zhView = "char";
     page = 0;
   } else if (radicalFilter){
     if (zhView === "char"){ zhView = "stroke"; strokeLock = true; }
@@ -2417,7 +2540,7 @@ function renderStrip(){
     : "連按入英文，候選喺呢行";
   candStrip.appendChild(hint);
   stripBtn("strip-voice-open", "🎤", "語音輸入（講嘢入字）", function(){ openVoice(); });
-  stripBtn("strip-kana-open", "あ", "揀日文假名", function(){ openKana(); });
+  stripBtn("strip-kana-open", "あ", "日文假名同羅馬字速音", function(){ openKana(); });
   stripBtn("strip-emoji-open", "😀", "揀 emoji", function(){ openEmoji(); });
 }
 function t9KeyEl(cls, aria, onClick){
@@ -2647,7 +2770,7 @@ function renderQwerty(){
       renderQwerty(); refocus();
     }, 1.3);
   key(rBot, "q-fn", "揀 emoji", "😀", function(){ openEmoji(); }, 1.0);
-  key(rBot, "q-fn", "揀日文假名（平假名、片假名）", "あ", function(){ openKana(); }, 1.0);
+  key(rBot, "q-fn", "日文假名同羅馬字速音（平假名、片假名）", "あ", function(){ openKana(); }, 1.0);
   key(rBot, "q-fn", "語音輸入（講嘢入字，粵語預設）", "🎤", function(){ openVoice(); }, 1.0);
   key(rBot, "", "空格", "<span class='q-space-label'>空格</span>",
     function(){ enSpace(); refocus(); }, 2.2);
@@ -2750,23 +2873,43 @@ function sheetDelete(){
   updateCount(); refresh(); renderStrip(); syncFloat();
 }
 document.getElementById("emojiDelBtn").addEventListener("click", sheetDelete);
-document.getElementById("kanaDelBtn").addEventListener("click", sheetDelete);
 document.addEventListener("keydown", function(ev){
-  if (ev.key !== "Escape") return;
-  if (emojiSheet.classList.contains("on")) closeEmoji();
-  if (kanaSheet.classList.contains("on")) closeKana();
-  if (voiceSheet.classList.contains("on")) closeVoice();
+  if (ev.key === "Escape"){
+    if (emojiSheet.classList.contains("on")) closeEmoji();
+    if (kanaSheet.classList.contains("on")) closeKana();
+    if (voiceSheet.classList.contains("on")) closeVoice();
+    return;
+  }
+  /* physical keyboard on the 速音 tab: letters type romaji, Enter
+     commits the kana, Space commits plus a space */
+  if (!kanaSheet.classList.contains("on") || !kanaIsRomaji()) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === "Backspace"){
+    ev.preventDefault();
+    if (romajiBuffer) romajiBackspace(); else sheetDelete();
+  } else if (ev.key === "Enter"){
+    ev.preventDefault(); romajiCommit("");
+  } else if (ev.key === " "){
+    ev.preventDefault(); romajiCommit(" ");
+  } else if (/^[a-zA-Z]$/.test(ev.key)){
+    ev.preventDefault(); romajiPress(ev.key.toLowerCase());
+  } else if (ev.key === "-" || ev.key === "," || ev.key === "."){
+    ev.preventDefault(); romajiPress(ev.key);
+  }
 });
 
-/* ---------- kana sheet （日文假名） ----------
+/* ---------- kana sheet （日文假名 + 羅馬字速音） ----------
    Same bottom overlay as emoji, opened from the あ key (stroke
    bottom row, QWERTY bottom row, or the candidate-strip hint):
    press あ, then pick hiragana / katakana directly, like the
    reference keyboard. Gojuon rows in five vowel columns with
    romaji under each kana, plus dakuten, handakuten, small kana
-   and Japanese punctuation. Tap to insert, keep tapping to build
-   a word, 完成 or tap outside to close; the tab last used is
-   remembered for the session. */
+   and Japanese punctuation. The 速音 tab is romaji typing: type
+   ka / shi / arigatou on its own QWERTY keys and the kana builds
+   up live (平假名 or 片假名）, then 入字 commits it and the sheet
+   stays open for the next word. Tap to insert, keep tapping to
+   build a word, 完成 or tap outside to close; the tab last used
+   is remembered for the session. */
 var KANA_CATS = [
   ["平假名", [
     ["五十音", [
@@ -2822,6 +2965,7 @@ var KANA_CATS = [
       "ヴvu ヰwi ヱwe ヵka ヶke"
     ]]
   ]],
+  ["速音", []],
   ["符號", [
     ["日文標點", [
       "ー 、 。 ・ ！",
@@ -2842,7 +2986,9 @@ var KANA_CATS = [
 var kanaSheet = document.getElementById("kanaSheet");
 var kanaTabs = document.getElementById("kanaTabs");
 var kanaGrid = document.getElementById("kanaGrid");
+var romajiBox = document.getElementById("romajiBox");
 var kanaCat = 0;
+function kanaIsRomaji(){ return KANA_CATS[kanaCat][0] === "速音"; }
 function renderKana(){
   kanaTabs.innerHTML = "";
   KANA_CATS.forEach(function(cat, i){
@@ -2854,6 +3000,10 @@ function renderKana(){
     b.addEventListener("click", function(){ kanaCat = i; renderKana(); });
     kanaTabs.appendChild(b);
   });
+  /* 速音 tab: romaji keyboard instead of the picker grid */
+  kanaGrid.style.display = kanaIsRomaji() ? "none" : "";
+  romajiBox.hidden = !kanaIsRomaji();
+  if (kanaIsRomaji()){ buildRomajiKeys(); renderRomaji(); return; }
   kanaGrid.innerHTML = "";
   KANA_CATS[kanaCat][1].forEach(function(sec){
     var h = document.createElement("div");
@@ -2910,6 +3060,203 @@ function closeKana(){
 document.getElementById("zhKanaBtn").addEventListener("click", openKana);
 document.getElementById("kanaCloseBtn").addEventListener("click", closeKana);
 document.getElementById("kanaBackdrop").addEventListener("click", closeKana);
+document.getElementById("kanaDelBtn").addEventListener("click", function(){
+  /* on the 速音 tab ⌫ first eats the romaji being typed */
+  if (kanaIsRomaji() && romajiBuffer) romajiBackspace();
+  else sheetDelete();
+});
+
+/* ---------- romaji 速音： type romaji, get kana ----------
+   Hepburn with the usual variants (si/shi, ti/chi, tu/tsu, zi/ji,
+   hu/fu), yoon (kya, sha, ja...), small kana with x/l (xa, xtsu),
+   foreign sounds (fa, va, wi, che...), sokuon from a doubled
+   consonant or tch (gakkou, matcha), and ん from n before a
+   consonant, nn, or n' (kanni -> かんに, kin'you -> きんよう).
+   Whatever is still incomplete stays as pink underlined romaji in
+   the display; committing turns a trailing n into ん and drops
+   any other unfinished syllable. 片假名 is the same syllables
+   shifted to katakana, with - for the long-vowel mark ー. */
+var romajiBuffer = "";
+var romajiKata = false;
+var romajiKeysBuilt = false;
+var ROMAJI = {
+  a:"あ", i:"い", u:"う", e:"え", o:"お",
+  ka:"か", ki:"き", ku:"く", ke:"け", ko:"こ",
+  ga:"が", gi:"ぎ", gu:"ぐ", ge:"げ", go:"ご",
+  sa:"さ", shi:"し", si:"し", su:"す", se:"せ", so:"そ",
+  za:"ざ", ji:"じ", zi:"じ", zu:"ず", ze:"ぜ", zo:"ぞ",
+  ta:"た", chi:"ち", ti:"ち", tsu:"つ", tu:"つ", te:"て", to:"と",
+  da:"だ", di:"ぢ", du:"づ", de:"で", do:"ど",
+  na:"な", ni:"に", nu:"ぬ", ne:"ね", no:"の",
+  ha:"は", hi:"ひ", fu:"ふ", hu:"ふ", he:"へ", ho:"ほ",
+  ba:"ば", bi:"び", bu:"ぶ", be:"べ", bo:"ぼ",
+  pa:"ぱ", pi:"ぴ", pu:"ぷ", pe:"ぺ", po:"ぽ",
+  ma:"ま", mi:"み", mu:"む", me:"め", mo:"も",
+  ya:"や", yu:"ゆ", yo:"よ",
+  ra:"ら", ri:"り", ru:"る", re:"れ", ro:"ろ",
+  wa:"わ", wo:"を",
+  kya:"きゃ", kyu:"きゅ", kyo:"きょ",
+  gya:"ぎゃ", gyu:"ぎゅ", gyo:"ぎょ",
+  sha:"しゃ", shu:"しゅ", sho:"しょ", sya:"しゃ", syu:"しゅ", syo:"しょ",
+  ja:"じゃ", ju:"じゅ", jo:"じょ", jya:"じゃ", jyu:"じゅ", jyo:"じょ",
+  zya:"じゃ", zyu:"じゅ", zyo:"じょ",
+  cha:"ちゃ", chu:"ちゅ", cho:"ちょ", tya:"ちゃ", tyu:"ちゅ", tyo:"ちょ",
+  nya:"にゃ", nyu:"にゅ", nyo:"にょ",
+  hya:"ひゃ", hyu:"ひゅ", hyo:"ひょ",
+  bya:"びゃ", byu:"びゅ", byo:"びょ",
+  pya:"ぴゃ", pyu:"ぴゅ", pyo:"ぴょ",
+  mya:"みゃ", myu:"みゅ", myo:"みょ",
+  rya:"りゃ", ryu:"りゅ", ryo:"りょ",
+  xa:"ぁ", xi:"ぃ", xu:"ぅ", xe:"ぇ", xo:"ぉ",
+  xya:"ゃ", xyu:"ゅ", xyo:"ょ", xtsu:"っ", xwa:"ゎ",
+  la:"ぁ", li:"ぃ", lu:"ぅ", le:"ぇ", lo:"ぉ",
+  lya:"ゃ", lyu:"ゅ", lyo:"ょ", ltsu:"っ", lwa:"ゎ",
+  fa:"ふぁ", fi:"ふぃ", fe:"ふぇ", fo:"ふぉ",
+  va:"ゔぁ", vi:"ゔぃ", vu:"ゔ", ve:"ゔぇ", vo:"ゔぉ",
+  wi:"うぃ", we:"うぇ", ye:"いぇ",
+  tsa:"つぁ", tsi:"つぃ", tse:"つぇ", tso:"つぉ",
+  che:"ちぇ", she:"しぇ", je:"じぇ",
+  thi:"てぃ", dhi:"でぃ", thu:"てゅ", dhu:"でゅ",
+  kwa:"くぁ", kwi:"くぃ", kwu:"くぅ", kwe:"くぇ", kwo:"くぉ",
+  gwa:"ぐぁ",
+  "n'":"ん", "-":"ー", ",":"、", ".":"。"
+};
+function toKatakana(s){
+  return s.split("").map(function(c){
+    var n = c.charCodeAt(0);
+    return (n >= 0x3041 && n <= 0x3096) ? String.fromCharCode(n + 0x60) : c;
+  }).join("");
+}
+function romajiConvert(src){
+  var out = "", i = 0, pending = "";
+  while (i < src.length){
+    var rest = src.slice(i), c = rest.charAt(0), next = rest.charAt(1);
+    if (c === "n"){
+      if (!next){ pending = rest; break; }
+      if (next === "n"){
+        /* kanni -> かんに (n + ni), but kann / kannji -> かん(じ):
+           nn is one ん unless a vowel or y follows the second n */
+        var third = rest.charAt(2);
+        out += "ん";
+        i += (third && "aiueoy".indexOf(third) >= 0) ? 1 : 2;
+        continue;
+      }
+      if ("aiueoy'".indexOf(next) < 0){ out += "ん"; i += 1; continue; }
+      /* na / nya / n' fall through to the table */
+    }
+    if (c === "m" && next && "bpm".indexOf(next) >= 0){
+      out += "ん"; i += 1; continue;   /* shimbun -> しんぶん */
+    }
+    if (rest.indexOf("tch") === 0){ out += "っ"; i += 1; continue; }
+    if (next && next === c && "aiueon".indexOf(c) < 0){
+      out += "っ"; i += 1; continue;   /* doubled consonant */
+    }
+    var hit = "";
+    for (var len = Math.min(4, rest.length); len >= 1; len--){
+      var sub = rest.slice(0, len);
+      if (ROMAJI[sub]){ hit = sub; break; }
+    }
+    if (!hit){ pending = rest; break; }
+    out += ROMAJI[hit];
+    i += hit.length;
+  }
+  return { kana: out, pending: pending };
+}
+function renderRomaji(){
+  var display = document.getElementById("romajiDisplay");
+  document.getElementById("romajiHira")
+    .setAttribute("aria-pressed", romajiKata ? "false" : "true");
+  document.getElementById("romajiKata")
+    .setAttribute("aria-pressed", romajiKata ? "true" : "false");
+  if (!romajiBuffer){
+    display.className = "empty";
+    display.textContent = romajiKata
+      ? "打羅馬字，片假名喺度出現（ka→カ）"
+      : "打羅馬字，假名喺度出現（ka→か）";
+    return;
+  }
+  var conv = romajiConvert(romajiBuffer);
+  var kana = romajiKata ? toKatakana(conv.kana) : conv.kana;
+  display.className = "";
+  display.innerHTML = escHtml(kana)
+    + (conv.pending
+        ? "<span class='pending'>" + escHtml(conv.pending) + "</span>" : "");
+}
+function romajiPress(ch){
+  if (romajiBuffer.length >= 60) return;
+  romajiBuffer += ch;
+  renderRomaji();
+}
+function romajiBackspace(){
+  romajiBuffer = romajiBuffer.slice(0, -1);
+  renderRomaji();
+}
+function romajiCommit(trailing){
+  var conv = romajiConvert(romajiBuffer);
+  var kana = conv.kana + (conv.pending === "n" ? "ん" : "");
+  if (romajiKata) kana = toKatakana(kana);
+  romajiBuffer = "";
+  renderRomaji();
+  if (kana || trailing) insertPicked(kana + (trailing || ""));
+}
+function buildRomajiKeys(){
+  if (romajiKeysBuilt) return;
+  romajiKeysBuilt = true;
+  var box = document.getElementById("romajiKeys");
+  function row(){
+    var r = document.createElement("div");
+    r.className = "romaji-row";
+    box.appendChild(r);
+    return r;
+  }
+  function key(r, cls, label, aria, onClick, grow){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "romaji-key" + (cls ? " " + cls : "");
+    b.textContent = label;
+    b.setAttribute("aria-label", aria || label);
+    if (grow) b.style.flex = grow + " 1 0";
+    b.addEventListener("click", onClick);
+    r.appendChild(b);
+    return b;
+  }
+  ["qwertyuiop", "asdfghjkl"].forEach(function(letters){
+    var r = row();
+    letters.split("").forEach(function(letter){
+      key(r, "", letter, "字母 " + letter,
+        (function(l){ return function(){ romajiPress(l); }; })(letter));
+    });
+  });
+  var rZ = row();
+  "zxcvbnm".split("").forEach(function(letter){
+    key(rZ, "", letter, "字母 " + letter,
+      (function(l){ return function(){ romajiPress(l); }; })(letter));
+  });
+  key(rZ, "fn", "⌫", "刪拼音（冇拼音就刪字）", function(){
+    if (romajiBuffer) romajiBackspace(); else sheetDelete();
+  }, 1.6);
+  var rBot = row();
+  key(rBot, "fn", "清除", "清除打緊嘅羅馬字", function(){
+    romajiBuffer = ""; renderRomaji();
+  }, 1.3);
+  key(rBot, "fn", "ー", "長音 ー", function(){ romajiPress("-"); });
+  key(rBot, "fn", "、", "入頓號 、", function(){
+    romajiCommit(""); insertPicked("、");
+  });
+  key(rBot, "fn", "。", "入句號 。", function(){
+    romajiCommit(""); insertPicked("。");
+  });
+  key(rBot, "fn", "空格", "入字加空格", function(){ romajiCommit(" "); }, 1.4);
+  key(rBot, "commit", "入字", "入假名去全文", function(){
+    romajiCommit("");
+  }, 2);
+}
+document.getElementById("romajiHira").addEventListener("click", function(){
+  romajiKata = false; renderRomaji();
+});
+document.getElementById("romajiKata").addEventListener("click", function(){
+  romajiKata = true; renderRomaji();
+});
 
 /* ---------- voice input （語音輸入） ----------
    For the moment a character's strokes are forgotten: tap 🎤 (stroke
@@ -3264,9 +3611,17 @@ function setMode(m){
   refresh();
   refocus();
 }
-document.getElementById("modeNine").addEventListener("click", function(){ setMode("nine"); });
+document.getElementById("modeNine").addEventListener("click", function(){
+  if (mode === "nine" && nineSub === "zh") exitToBasicNine();
+  else setMode("nine");
+});
 document.getElementById("modeCj").addEventListener("click", function(){ setMode("cj"); });
-document.getElementById("nineZh").addEventListener("click", function(){ setNineSub("zh"); });
+document.getElementById("nineZh").addEventListener("click", function(){
+  /* already on 筆劃： pressing the blue key again returns to the
+     basic nine-grid instead of doing nothing */
+  if (mode === "nine" && nineSub === "zh") exitToBasicNine();
+  else setNineSub("zh");
+});
 document.getElementById("nineAbc").addEventListener("click", function(){ setNineSub("abc"); });
 document.getElementById("nineNum").addEventListener("click", function(){ setNineSub("num"); });
 
@@ -3418,6 +3773,9 @@ textEl.addEventListener("input", function(){ updateCount(); punctCycle.idx = -1;
 var PUNCT_MAP = { ",":"，", ".":"。", "?":"？", "!":"！", ";":"；", ":":"：", "、":"、" };
 document.addEventListener("keydown", function(e){
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  /* a sheet is open: its own keys (and the 速音 romaji typing) own
+     the physical keyboard, the grid underneath stays untouched */
+  if (document.querySelector("#emojiSheet.on,#kanaSheet.on,#voiceSheet.on")) return;
   if (narrowMQ.matches && document.activeElement === textEl) return;
   if (mode === "cj" || nineSub !== "zh"){
     /* 倉頡速成 page and the English/number nine-grid: letters go to
