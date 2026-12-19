@@ -129,6 +129,10 @@
      big nine-grid on top, shared candidate strip in the middle,
      small fast QWERTY keyboard below (the collage layout). */
   .panel-input{display:flex; flex-direction:column;}
+  /* composing + candidate head wrapper: transparent on desktop (two
+     rows as before), one merged line on phones (see mobile block) */
+  #zhHead{display:contents;}
+  .panel-input.alnum #zhHead{display:none;}
   .panel-input .composing{order:1;}
   .panel-input .candhead{order:2;}
   .panel-input .candgrid{order:3;}
@@ -406,7 +410,9 @@
     }
     .keypad{flex:1; min-height:0; margin-top:8px;
       grid-template-columns:repeat(3,minmax(0,1fr));
-      grid-template-rows:repeat(4,minmax(0,1fr));}
+      /* the three keys under the nine-grid (＊/選字/⌫) do not need to
+         be as tall as the grid keys */
+      grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,.62fr);}
     /* alnum on the fixed screen: big nine-grid on top, candidate strip
        fixed in the middle, small QWERTY below; the two keyboards share
        the remaining height so the outer size never jumps when switching
@@ -434,7 +440,7 @@
     .toggle-main{font-size:min(25px,3.6svh);}
     .strip-zh{font-size:min(25px,3.6svh);}
     .strip-exact{font-size:min(20px,3svh);}
-    #zhTools{flex:none; height:50px; margin-top:8px; gap:6px;}
+    #zhTools{flex:none; height:42px; margin-top:6px; gap:6px;}
     .zh-key{min-height:0; border-radius:10px; font-size:min(23px,3.4svh);}
     .zh-key.space,.zh-key.enter{font-size:min(16px,2.6svh);}
     .key{min-height:0; min-width:0; overflow:hidden; padding:2px; gap:0;}
@@ -576,6 +582,55 @@
       font-size:min(19px,4.7vw); font-weight:800; max-width:100%;
     }
     #floatTools #clearBtn{min-width:0;}
+
+    /* ---- shorter phone layout ----
+       The mode switch （筆劃／英數+速成） moves up into the floating
+       window's 全文／複製 row and 點用？ moves inside the 全文 view, so
+       the whole toolbar row under the floating window goes away.
+       The stroke line and the candidate head merge into one line
+       （筆劃 口 › 田部 候選字 1/4頁 逐劃）, and association characters
+       now appear in the nine-grid itself instead of a strip above it,
+       so that strip row goes away too. All of the freed height goes
+       to the nine-grid keys, which is what a short phone screen needs. */
+    .toolbar{display:none;}
+    #floatGrip{display:none;}
+    #floatHead{gap:5px;}
+    #floatLabel{flex:0 1 auto; font-size:12px;}
+    #floatHead .spacer{flex:1 1 0; min-width:0;}
+    #floatHead .seg{flex:none; padding:2px;}
+    #floatHead .seg button{padding:5px 9px; min-height:32px; font-size:13px;}
+    .fbtn{min-width:0; padding:5px 10px;}
+    #floatCopyBtn{min-width:0; padding:5px 14px;}
+    /* 點用？ lives inside 全文 now, as a full-width row under the tools */
+    #floatTools details.help{margin-top:10px;}
+    #floatTools details.help summary{
+      border:1px solid var(--line); background:var(--panel2);
+      border-radius:10px; padding:10px 12px; text-align:center;
+      font-size:15px; min-height:42px;
+    }
+    /* one merged header line above the grid */
+    #zhHead{
+      display:flex; flex:none; align-items:center; gap:7px;
+      height:36px; margin-bottom:6px; order:1; min-width:0;
+    }
+    #zhHead .composing{flex:1 1 auto; min-width:0; height:auto; margin-bottom:0; gap:6px;}
+    #zhHead .composing .lab{font-size:13px; flex:none;}
+    #zhHead #strokes{font-size:20px; letter-spacing:1px; min-height:0;}
+    #zhHead #strokes .none{font-size:13px;}
+    #zhHead .candhead{flex:none; height:auto; margin-bottom:0; gap:6px;}
+    #zhHead .candhead .title{font-size:15px;}
+    #zhHead #candinfo{flex:none; font-size:12px;}
+    #zhHead .candhead .mini{min-width:48px; min-height:32px; padding:4px 8px;}
+    .panel-input .keypad{margin-top:2px;}
+  }
+  /* short portrait phones: shrink the floating text box and the bottom
+     punctuation row a little more so the grid keys stay tappable */
+  @media (max-width:900px) and (orientation:portrait) and (max-height:660px){
+    main{padding-top:calc(100px + env(safe-area-inset-top,0px));}
+    #floatText{height:38px; min-height:38px; font-size:17px;}
+    #zhHead{height:32px; margin-bottom:4px;}
+    #zhTools{height:38px;}
+    .panel{padding:8px;}
   }
   /* short landscape phones: candidates and keypad side by side, still one screen */
   @media (max-width:900px) and (orientation:landscape) and (max-height:520px){
@@ -586,13 +641,11 @@
     .panel-input{
       display:grid; padding:8px; column-gap:10px;
       grid-template-columns:1fr 1fr;
-      grid-template-rows:auto auto auto minmax(0,1fr) auto;
-      grid-template-areas:"comp comp" "candhead keypad" "cand keypad" "banner keypad" "banner zh";
+      grid-template-rows:auto minmax(0,1fr) auto;
+      grid-template-areas:"comp comp" "banner keypad" "zh keypad";
     }
-    .composing{grid-area:comp; height:32px; margin-bottom:4px;}
-    .candhead{grid-area:candhead; height:32px; margin-bottom:4px;}
-    .candgrid{grid-area:cand; height:44px;}
-    #pickbanner{display:flex; grid-area:banner; height:auto; margin-top:6px; font-size:13px; white-space:normal;}
+    #zhHead{grid-area:comp; height:32px; margin-bottom:4px;}
+    #pickbanner{display:flex; grid-area:banner; align-self:start; height:auto; margin-top:6px; font-size:13px; white-space:normal;}
     .keypad{grid-area:keypad; margin-top:0;}
     #zhTools{grid-area:zh; height:38px; margin-top:6px;}
     /* alnum landscape: big nine-grid on the left, candidate strip and
@@ -687,7 +740,7 @@
       white-space:nowrap; overflow:hidden; font-size:14px;
     }
     .keypad{flex:1; min-height:0; margin-top:8px; gap:7px;
-      grid-template-rows:repeat(4,minmax(0,1fr));}
+      grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,.6fr);}
     .key{min-height:0; min-width:0; overflow:hidden; padding:3px 2px;}
     .key .rep{font-size:42px;}
     .key .rep.small{font-size:22px;}
@@ -699,7 +752,7 @@
     .key .name{font-size:12px; white-space:nowrap;}
     .key.wide .glyph,.key .glyph.small{font-size:19px;}
     .key.fn .glyph{font-size:23px;}
-    #zhTools{flex:none; height:46px; margin-top:8px;}
+    #zhTools{flex:none; height:40px; margin-top:7px;}
     .zh-key{min-height:0; font-size:22px;}
     .zh-key.space,.zh-key.enter{font-size:16px;}
 
@@ -768,7 +821,7 @@
 </div>
 <main>
   <div class="toolbar" id="toolbar">
-    <div class="seg" role="group" aria-label="輸入模式">
+    <div class="seg" id="modeSeg" role="group" aria-label="輸入模式">
       <button type="button" id="modeStroke" aria-pressed="true">筆劃</button>
       <button type="button" id="modeAlnum" aria-pressed="false">英數+速成</button>
     </div>
@@ -792,6 +845,7 @@
     </section>
 
     <section class="panel panel-input" id="panelInput" aria-label="九宮格輸入">
+      <div id="zhHead">
       <div class="composing">
         <span class="lab">筆劃</span>
         <span id="strokes"><span class="none">未入筆劃 — 先撳一劃，九宮格變候選字同部首</span></span>
@@ -807,7 +861,7 @@
         <button type="button" class="mini" id="prevPageBtn">上頁</button>
         <button type="button" class="mini" id="nextPageBtn">下頁</button>
       </div>
-      <div class="candgrid" id="candGrid"></div>
+      </div>
       <div id="pickbanner">先撳一劃，九宮格就會變成候選字同部首</div>
 
       <div id="candStrip" role="group" aria-label="候選行"></div>
@@ -833,8 +887,8 @@
       <ol>
         <li><strong>先撳一劃</strong>：九個鍵各代表一種筆劃或部件特徵：<kbd>7</kbd> 一（橫）、<kbd>8</kbd> 丨（豎）、<kbd>9</kbd> 丿（撇）、<kbd>4</kbd> 丶（點／捺）、<kbd>5</kbd> 乙（折）、<kbd>6</kbd> 口、<kbd>1</kbd> 十、<kbd>2</kbd> 乂、<kbd>3</kbd> 冂。部件鍵（口、十、乂、冂）一撳代表嗰個部件嘅幾劃，例如「唔、嘅」呢啲口字旁嘅字，先撳 <kbd>6</kbd> 口就快好多。可以用滑鼠撳，亦可以用鍵盤數字鍵。</li>
         <li>撳完一劃，<strong>九宮格鍵即刻變成候選字同部首</strong>：每個鍵左上大字係嗰組最常用嘅字，右下係<strong>部首</strong>（手機版只顯示大字同部首，版面乾淨啲；電腦版左下仲有同組其他字）。<strong>撳部首鍵就縮窄</strong>，九格變成嗰個部首嘅字表，再撳想要嘅字就出字。部首組太多嘅話，撳 <kbd>＊</kbd>「下一組」翻組，常用部首會排喺頭一頁。</li>
-        <li>如果大字正正係想要嘅字，撳底行中間<strong>「選字」</strong>，再撳嗰個鍵就直接出大字；撳返「縮窄」就變回撳部首縮窄。上面嗰行<strong>候選字</strong>隨時撳得，一撳直接出字，唔使打晒。</li>
-        <li>揀完一個字，上面會出<strong>聯想字</strong>（跟住最常用嘅字），撳佢就得；撳底行中間「聯想字」可以開成版字表慢慢揀（例如揀「台」，第一個聯想就係「灣」）。唔識個字係咩部首？撳上面「<strong>逐劃</strong>」可以跟筆順一劃一劃打落去，撳返「部首」就用返部首分組。</li>
+        <li>如果大字正正係想要嘅字，撳底行中間<strong>「選字」</strong>，再撳嗰個鍵就直接出大字；撳返「縮窄」就變回撳部首縮窄。九宮格上面一行會顯示而家打到邊（例如「筆劃 口 › 田部 候選字 1/4頁」），右邊「逐劃／部首」掣可以轉打法。</li>
+        <li>揀完一個字，<strong>九宮格即刻變聯想字</strong>（跟住最常用嘅字），撳佢就得，撳底行中間「下一頁」仲有更多（例如揀「台」，第一個聯想就係「灣」）；想打下一個字，撳 ⌫ 或者上面「筆劃」就返去筆劃鍵。唔識個字係咩部首？撳上面「<strong>逐劃</strong>」可以跟筆順一劃一劃打落去，撳返「部首」就用返部首分組。</li>
         <li>打完按<strong>「複製」</strong>（電腦版「複製全文」），去 WhatsApp／電郵／文件嗰度貼上（電腦按 <kbd>Ctrl</kbd>+<kbd>V</kbd>）。</li>
       </ol>
       <div class="ex">
@@ -850,8 +904,8 @@
         <li>用實體鍵盤：數字鍵撳九格對應位置（左上 <kbd>7</kbd>、中間 <kbd>5</kbd>、右下 <kbd>3</kbd>），<kbd>0</kbd> 係底行中間掣（選字／下一頁），<kbd>*</kbd> 下一組／上一頁。<kbd>Enter</kbd> 或 <kbd>Space</kbd>：揀候選字第一個。<kbd>Backspace</kbd>：退一步（冇筆劃時刪字）。<kbd>Esc</kbd>：取消。</li>
         <li><strong>長按 ⌫ 刪字掣</strong>可以連續刪，唔使一下一下撳，鬆手即停。筆劃模式會先逐步退返（字表→部首組→筆劃）再刪字；英數模式會先刪打緊嘅英文，再刪已入嘅字。</li>
         <li>標點有得撳：中文版面最底行有 <strong>， 、 。</strong> 同<strong>空格、換行</strong>掣，隨時撳得；撳<strong>換行</strong>會真係落下一行，浮動視窗會見到游標去咗新一行，上面仲會顯示而家第幾行。更多標點（？！：；「」…）電腦版喺文字區下面，手機版撳浮動視窗「全文」；用鍵盤打 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 亦會自動變中文標點。</li>
-        <li>打英文／數字：撳上面「英數+速成」模式，版面分上下兩層，<strong>兩個鍵盤可以同時用</strong>，共用中間嗰行<strong>候選行</strong>。上面係<strong>大字老式九宮格</strong>（老人家睇得清）：<strong>英文模式只顯示大字英文</strong>（abc、def、ghi、jkl、mno、pqrs、tuv、wxyz），<strong>數字模式只顯示數字</strong>，唔會英數一齊出。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；左上角係標點（. , ? ! ' 輪住出），底行中間係<strong>空格</strong>，左面 ⏎ 係<strong>換行</strong>，右面 <strong>英/數</strong> 掣直接切換上面九宮格打英文定數字（掣下面寫住而家邊個模式）。下面係<strong>細字快速鍵盤</strong>：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤，⌄ 可以收起下面鍵盤令上面九宮格變大。中間候選行第一個係你打緊嘅英文，撳佢就入字；打兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），即係<strong>英文同速成一齊用</strong>，揀完中文嗰行變<strong>聯想字</strong>；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打。撳返「筆劃」就打中文。</li>
-        <li>手機版係<strong>固定一屏</strong>：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載同清空。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，冇筆劃嗰陣先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
+        <li>打英文／數字：撳「英數+速成」模式（手機版喺上面浮動視窗「全文／複製」嗰行），版面分上下兩層，<strong>兩個鍵盤可以同時用</strong>，共用中間嗰行<strong>候選行</strong>。上面係<strong>大字老式九宮格</strong>（老人家睇得清）：<strong>英文模式只顯示大字英文</strong>（abc、def、ghi、jkl、mno、pqrs、tuv、wxyz），<strong>數字模式只顯示數字</strong>，唔會英數一齊出。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；左上角係標點（. , ? ! ' 輪住出），底行中間係<strong>空格</strong>，左面 ⏎ 係<strong>換行</strong>，右面 <strong>英/數</strong> 掣直接切換上面九宮格打英文定數字（掣下面寫住而家邊個模式）。下面係<strong>細字快速鍵盤</strong>：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤，⌄ 可以收起下面鍵盤令上面九宮格變大。中間候選行第一個係你打緊嘅英文，撳佢就入字；打兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），即係<strong>英文同速成一齊用</strong>，揀完中文嗰行變<strong>聯想字</strong>；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打。撳返「筆劃」就打中文。</li>
+        <li>手機版係<strong>固定一屏</strong>，短屏都夠位：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），「筆劃／英數+速成」同「全文／複製」喺同一行，畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載、清空同「點用？」說明。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，返到筆劃鍵先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
         <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部首資料，再自行重新設計九宮格嘅對應邏輯。先撳一劃，九格變候選字同部首，撳部首縮窄再揀字；唔識部首亦可以逐劃打。收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
       </ul>
       <p class="small">九宮格筆劃輸入法：字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）嘅筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）同粵拼詞庫（rime-cantonese）整理。成版喺瀏覽器入面行，打嘅字唔會傳去任何地方。</p>
@@ -892,7 +946,6 @@ var POS = ["7","8","9","4","5","6","1","2","3"]; /* grid order -> key label */
 
 var textEl = document.getElementById("text");
 var strokesEl = document.getElementById("strokes");
-var candGrid = document.getElementById("candGrid");
 var candTitle = document.getElementById("candTitle");
 var candInfo = document.getElementById("candinfo");
 var pickBanner = document.getElementById("pickbanner");
@@ -916,6 +969,8 @@ var copyBtn = document.getElementById("copyBtn");
 var floatEditWrap = document.getElementById("floatEditWrap");
 var floatToolRow = document.getElementById("floatToolRow");
 var helpEl = document.getElementById("help");
+var modeSegEl = document.getElementById("modeSeg");
+var floatToolsEl = document.getElementById("floatTools");
 var helpSummary = document.getElementById("helpSummary");
 var helpSummaryText = helpSummary.textContent;
 
@@ -960,9 +1015,11 @@ function syncFloat(){
   var val = textEl.value;
   var n = Array.from(val.replace(/\s/g, "")).length;
   var lines = val ? val.split("\n").length : 1;
-  floatLabel.textContent = lines > 1
-    ? "已打 · " + n + " 字 · " + lines + " 行"
-    : "已打文字 · " + n + " 字";
+  floatLabel.textContent = narrowMQ.matches
+    ? (lines > 1 ? "已打·" + n + "字·" + lines + "行" : "已打·" + n + "字")
+    : (lines > 1
+      ? "已打 · " + n + " 字 · " + lines + " 行"
+      : "已打文字 · " + n + " 字");
   if (!val && !enBuffer){
     floatText.className = "empty";
     floatText.textContent = "未打字 — 撳下面九宮格開始";
@@ -1096,9 +1153,10 @@ function bindHoldDelete(btn, action){
    shows its most common character large, the radical at the lower
    right, and a few more characters of the group underneath.
    Views: "stroke" keys are strokes, "radical" keys are radical
-   groups, "char" keys are characters to pick. The strip above the
-   grid always shows the top candidates for a direct tap, and the
-   bottom centre key toggles 選字 (tap a group key to output its big
+   groups, "char" keys are characters to pick (the character table,
+   or association characters right after a pick — they live in the
+   grid, not in a strip above it). The bottom centre key toggles
+   選字 (tap a group key to output its big
    character directly) against 縮窄 (tap to narrow by radical).
    A 逐劃 toggle keeps the old stroke-by-stroke path for anyone who
    prefers it or does not know a character's radical. */
@@ -1173,9 +1231,9 @@ function viewToggleLabel(){
 function bannerText(){
   if (!composing.length){
     if (zhView === "char")
-      return (candKind === "assoc" ? "聯想字表" : "常用字表") + "：撳字出字 · 0 下一頁 · ⌫ 返筆劃";
+      return (candKind === "assoc" ? "聯想字" : "常用字表") + "：撳字出字 · 0 下一頁 · ⌫ 返筆劃";
     return candKind === "assoc"
-      ? "撳筆劃打下一個字 · 上面係聯想字，撳佢直接出字"
+      ? "撳筆劃打下一個字 · 撳「聯想字」開聯想字表"
       : "先撳一劃，九宮格就會變成候選字同部首";
   }
   if (!candidates.length) return "搵唔到呢個字 — ⌫ 退一步再試";
@@ -1221,29 +1279,9 @@ function renderCandidates(){
   document.getElementById("nextPageBtn").disabled = atLast;
   document.getElementById("viewToggleBtn").textContent = viewToggleLabel();
 
-  /* candidate strip: the top nine candidates, one tap to output */
-  candGrid.innerHTML = "";
-  if (!candidates.length){
-    var d = document.createElement("div");
-    d.className = "nomatch";
-    d.textContent = "搵唔到 — 退一步再試，唔肯定嗰劃可以用「＊萬用」";
-    candGrid.appendChild(d);
-  } else {
-    for (var i = 0; i < 9; i++){
-      var ch = candidates[i];
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "cand" + (ch ? "" : " empty");
-      b.innerHTML = "<span class='pos'>" + (i + 1) + "</span>" + (ch || "");
-      if (ch){
-        b.setAttribute("aria-label", "揀「" + ch + "」");
-        (function(c){ b.addEventListener("click", function(){ pickChar(c); }); })(ch);
-      } else {
-        b.disabled = true;
-      }
-      candGrid.appendChild(b);
-    }
-  }
+  /* no candidate strip above the grid any more: the nine keys
+     themselves show the radical groups, the character table, or the
+     association characters, so the phone layout is one row shorter */
   pickBanner.textContent = bannerText();
   pickBanner.className = "on" + (selectMode ? " select" : "");
   pickBanner.id = "pickbanner";
@@ -1255,6 +1293,8 @@ function renderStrokes(){
     if (narrowMQ.matches && glyphs.length > 8) glyphs = ["…"].concat(glyphs.slice(-8));
     strokesEl.textContent = glyphs.join("")
       + (radicalFilter ? " › " + radGlyph(radicalFilter) + "部" : "");
+  } else if (narrowMQ.matches && candKind === "assoc" && lastChar){
+    strokesEl.textContent = lastChar + " ›";
   } else {
     strokesEl.innerHTML = narrowMQ.matches
       ? "<span class='none'>未入筆劃</span>"
@@ -1278,6 +1318,10 @@ function pickChar(ch){
   punctCycle.idx = -1;
   insertText(ch);
   lastChar = ch;
+  /* association characters appear in the nine-grid itself (like the
+     keyboard the friend is used to), not in a strip above it; ⌫ or
+     the 筆劃 toggle returns to the stroke keys */
+  if (assocMap[ch] && assocMap[ch].length) zhView = "char";
   refresh();
 }
 function pickFirst(){
@@ -2006,23 +2050,28 @@ renderStrip();
 /* ---------- responsive placement ----------
    Narrow: the textarea lives inside the floating window (shown by 全文),
    清空 sits in that expanded view next to 下載 (複製全文 stays hidden, the
-   floating 複製 covers it) and only the help toggle joins the toolbar, so
-   the shell fits one screen with no duplicate text area below. Wide: the
-   textarea goes back to the text panel and
-   清空／複製全文 sit beside 下載 .txt under it, close to where typing ends,
-   instead of far away in the top toolbar. */
+   floating 複製 covers it), the mode switch （筆劃／英數+速成） joins the
+   floating window's 全文／複製 row, and 點用？ moves inside the 全文 view —
+   so there is no toolbar row under the floating window at all and the
+   nine-grid gets the height, which a short phone screen needs. Wide:
+   the textarea goes back to the text panel, the mode switch returns to
+   the toolbar, help returns under the layout, and 清空／複製全文 sit
+   beside 下載 .txt under the text, close to where typing ends. */
 function placeResponsive(){
   if (narrowMQ.matches){
     floatEditWrap.appendChild(textEl);
     floatToolRow.appendChild(clearBtn);
     toolbarEl.appendChild(copyBtn);
-    toolbarEl.appendChild(helpEl);
+    floatHead.insertBefore(modeSegEl, floatExpandBtn);
+    floatToolsEl.appendChild(helpEl);
     helpSummary.textContent = "點用？";
   } else {
     setFloatExpanded(false);
+    helpEl.open = false;
     panelTextEl.insertBefore(textEl, textToolsEl);
     textToolsEl.appendChild(clearBtn);
     textToolsEl.appendChild(copyBtn);
+    toolbarEl.insertBefore(modeSegEl, toolbarEl.firstChild);
     mainEl.appendChild(helpEl);
     helpSummary.textContent = helpSummaryText;
   }
@@ -2143,6 +2192,7 @@ function setFloatExpanded(on){
   floatExpandBtn.textContent = on ? "收起" : "全文";
   floatExpandBtn.setAttribute("aria-expanded", on ? "true" : "false");
   if (!on && document.activeElement === textEl) textEl.blur();
+  if (!on) helpEl.open = false;
   syncFloat();
   if (on) textEl.scrollTop = textEl.scrollHeight;
 }
@@ -2162,7 +2212,7 @@ document.addEventListener("selectionchange", function(){
 (function(){
   var drag = null;
   floatHead.addEventListener("pointerdown", function(e){
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button,.seg")) return;
     var r = floatWin.getBoundingClientRect();
     drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width };
     floatHead.setPointerCapture(e.pointerId);
