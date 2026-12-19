@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>九宮格筆劃輸入法</title>
-<meta name="description" content="九宮格筆劃輸入法：先按筆劃，九宮格鍵變成候選字與部首分組，再按部首縮窄出字；揀完字有聯想字，撳「同音」仲可以睇同音字即刻替換；英數模式有速成加倉頡全碼、英文聯想中文詞同 emoji 選擇。使用開源中文字庫的筆順、部首與粵音資料，自行設計對應邏輯。" />
+<meta name="description" content="九宮格筆劃輸入法：先按筆劃，九宮格鍵變成候選字與部首分組，再按部首縮窄出字；揀完字有聯想字，撳「同音」仲可以睇同音字即刻替換；英數模式有速成加倉頡全碼、英文聯想中文詞、emoji、日文假名同語音輸入（粵語預設，仲有國語、日文、英文，唔記得點打就講嘢入字）。使用開源中文字庫的筆順、部首與粵音資料，自行設計對應邏輯。" />
 <style>
   /* always the dark layout, on every device — do not follow the
      system light/dark setting (a laptop in light mode showed white) */
@@ -158,7 +158,7 @@
     white-space:nowrap; overflow:hidden;
   }
   .zh-key:active{transform:translateY(2px); box-shadow:0 1px 0 var(--key-line); background:var(--accent-soft);}
-  .zh-key.space{flex:2.2; font-size:17px;}
+  .zh-key.space{flex:1.9; font-size:17px;}
   .zh-key.enter{flex:1.6; font-size:17px;}
 
   /* alnum mode, collage layout: a big old-style phone nine-grid on top
@@ -197,29 +197,39 @@
   .strip-zhword{flex:1.15 1 0; color:#eda9e4; font-size:23px; font-weight:800;}
   .strip-emoji{flex:.7 1 0; font-size:25px;}
   .strip-emoji-open{flex:0 0 52px; font-size:24px;}
-  .zh-key.emoji{flex:.85; font-size:24px;}
-  /* emoji sheet: bottom overlay, so opening it never changes the
-     one-screen keyboard layout underneath */
-  #emojiSheet{display:none;}
-  #emojiSheet.on{display:block; position:fixed; inset:0; z-index:80;}
-  #emojiBackdrop{position:absolute; inset:0; background:rgba(0,0,0,.45);}
-  #emojiPanel{
+  .strip-kana-open{flex:0 0 52px; font-size:25px; font-weight:800; color:#eda9e4;}
+  .strip-voice-open{flex:0 0 52px; font-size:23px;}
+  /* bottom row now carries emoji / kana / voice / punctuation / space /
+     enter: the icon and punctuation keys give up a little width and
+     space/enter shrink, so all eight stay tappable on a short phone */
+  .zh-key.emoji{flex:.7; font-size:21px; padding:2px 0;}
+  .zh-key.kana{flex:.7; font-size:23px; padding:2px 0; color:var(--accent);}
+  .zh-key.voice{flex:.7; font-size:20px; padding:2px 0;}
+  #zhTools [data-punct]{flex:.8;}
+  #zhTools .zh-key.space{flex:1.5;}
+  #zhTools .zh-key.enter{flex:1.35;}
+  /* emoji / kana sheets: bottom overlays, so opening one never
+     changes the one-screen keyboard layout underneath */
+  #emojiSheet,#kanaSheet,#voiceSheet{display:none;}
+  #emojiSheet.on,#kanaSheet.on,#voiceSheet.on{display:block; position:fixed; inset:0; z-index:80;}
+  #emojiBackdrop,#kanaBackdrop,#voiceBackdrop{position:absolute; inset:0; background:rgba(0,0,0,.45);}
+  #emojiPanel,#kanaPanel,#voicePanel{
     position:absolute; left:0; right:0; bottom:0; margin:0 auto; max-width:640px;
     background:#1b1f26; border:1px solid #2a2f37; border-bottom:0;
     border-radius:16px 16px 0 0; box-shadow:0 -12px 32px rgba(0,0,0,.45);
     padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     color:#eef1f5;
   }
-  #emojiHead{display:flex; align-items:center; gap:8px;}
-  #emojiHead .title{font-weight:800; font-size:16px; flex:1;}
+  #emojiHead,#kanaHead,#voiceHead{display:flex; align-items:center; gap:8px;}
+  #emojiHead .title,#kanaHead .title,#voiceHead .title{font-weight:800; font-size:16px; flex:1;}
   .emoji-btn{
     border:1px solid #454c57; background:#30363f; color:#f2f5f9; border-radius:9px;
     min-height:40px; padding:6px 14px; font-weight:800; font-size:15px;
   }
   .emoji-btn:active{background:#3d434c;}
-  #emojiTabs{display:flex; gap:6px; margin-top:10px; overflow-x:auto; padding-bottom:2px;
+  #emojiTabs,#kanaTabs{display:flex; gap:6px; margin-top:10px; overflow-x:auto; padding-bottom:2px;
     scrollbar-width:none;}
-  #emojiTabs::-webkit-scrollbar{display:none;}
+  #emojiTabs::-webkit-scrollbar,#kanaTabs::-webkit-scrollbar{display:none;}
   .emoji-tab{
     flex:0 0 auto; border:1px solid #2a2f37; background:#23272f; color:#c3ccd8;
     border-radius:999px; min-height:36px; padding:5px 14px; font-weight:700; font-size:15px;
@@ -234,6 +244,48 @@
     font-size:29px; line-height:1; padding:4px 0;
   }
   .emoji-cell:active{background:#2a303a;}
+  /* kana picker: gojuon rows in five vowel columns, romaji under
+     each kana so it can be found without knowing Japanese */
+  #kanaGrid{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+    margin-top:8px; max-height:52dvh; overflow-y:auto; overscroll-behavior:contain;
+    padding-bottom:2px;
+  }
+  .kana-sec{grid-column:1/-1; color:#8b95a5; font-weight:800; font-size:13px;
+    margin-top:6px;}
+  .kana-cell{
+    border:1px solid #2a2f37; background:#23272f; color:#f2f5f9; border-radius:10px;
+    min-height:54px; padding:4px 0 3px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  }
+  .kana-cell:active{background:#2f6fb2; border-color:#2f6fb2;}
+  .kana-cell .g{font-size:27px; line-height:1.15; font-weight:700;}
+  .kana-cell .r{font-size:11px; line-height:1.2; color:#8b95a5; font-weight:700;}
+  .kana-cell:active .r{color:#dbeafe;}
+  .kana-gap{min-height:54px;}
+  /* voice sheet: language tabs （粵語 default), one big mic button,
+     status line and a live preview of what was heard */
+  #voiceLangs{display:flex; gap:6px; margin-top:10px;}
+  .voice-lang{flex:1; min-height:44px; font-size:16px;}
+  #voiceMicBtn{
+    width:100%; margin-top:12px; min-height:64px; border-radius:14px;
+    border:1px solid #2f6fb2; background:#2f6fb2; color:#ffffff;
+    font-size:21px; font-weight:800; padding:10px 12px;
+  }
+  #voiceMicBtn:active{background:#3a7fc4;}
+  #voiceMicBtn.listening{
+    background:#b42318; border-color:#b42318;
+    animation:voicePulse 1.2s ease-in-out infinite;
+  }
+  #voiceMicBtn:disabled{opacity:.55; cursor:default; animation:none;}
+  @keyframes voicePulse{50%{box-shadow:0 0 0 9px rgba(180,35,24,.28);}}
+  @media (prefers-reduced-motion:reduce){ #voiceMicBtn.listening{animation:none;} }
+  #voiceStatus{margin-top:10px; color:#c3ccd8; font-size:15px; line-height:1.6; min-height:24px;}
+  #voicePreview{
+    margin-top:8px; min-height:52px; background:#0f1115;
+    border:1px solid #2a2f37; border-radius:10px; padding:10px 12px;
+    font-size:20px; line-height:1.5; color:#aeb9c8; word-break:break-all;
+  }
   .strip-label{
     flex:0 0 auto; display:flex; align-items:center; padding:0 7px;
     color:#8b95a5; font-size:15px; font-weight:700; border-right:1px solid #2c313a;
@@ -878,6 +930,7 @@
     <section class="panel panel-text" id="panelText" aria-label="文字區">
       <textarea id="text" placeholder="喺度打字…&#10;打完按下面「複製全文」，再去想貼嘅地方按 Ctrl+V 貼上。" aria-label="輸入文字"></textarea>
       <div class="texttools" id="textTools">
+        <button type="button" class="btn" id="voiceBtn" aria-label="語音輸入（講嘢入字，粵語預設）">🎤 語音</button>
         <button type="button" class="btn" id="delBtn" aria-label="刪字（長按連刪）">⌫ 刪字</button>
         <button type="button" class="btn" id="spaceBtn">空格</button>
         <button type="button" class="btn" id="enterBtn">換行</button>
@@ -915,8 +968,10 @@
 
       <div class="keypad" id="keypad"></div>
 
-      <div id="zhTools" role="group" aria-label="emoji、常用標點、空格與換行">
+      <div id="zhTools" role="group" aria-label="emoji、日文假名、語音輸入、常用標點、空格與換行">
         <button type="button" class="zh-key emoji" id="zhEmojiBtn" aria-label="揀 emoji">😀</button>
+        <button type="button" class="zh-key kana" id="zhKanaBtn" aria-label="揀日文假名（平假名、片假名）">あ</button>
+        <button type="button" class="zh-key voice" id="zhVoiceBtn" aria-label="語音輸入（講嘢入字，粵語預設）" title="語音輸入">🎤</button>
         <button type="button" class="zh-key" data-punct="，" aria-label="插入逗號">，</button>
         <button type="button" class="zh-key" data-punct="、" aria-label="插入頓號">、</button>
         <button type="button" class="zh-key" data-punct="。" aria-label="插入句號">。</button>
@@ -954,10 +1009,12 @@
         <li>標點有得撳：中文版面最底行有 <strong>， 、 。</strong> 同<strong>空格、換行</strong>掣，隨時撳得；撳<strong>換行</strong>會真係落下一行，浮動視窗會見到游標去咗新一行，上面仲會顯示而家第幾行。更多標點（？！：；「」…）電腦版喺文字區下面，手機版撳浮動視窗「全文」；用鍵盤打 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 亦會自動變中文標點。</li>
         <li>打英文／數字：撳「英數+倉頡」模式（手機版喺上面浮動視窗「全文／複製」嗰行），版面分上下兩層，<strong>兩個鍵盤可以同時用</strong>，共用中間嗰行<strong>候選行</strong>。上面係<strong>大字老式九宮格</strong>（老人家睇得清）：<strong>英文模式只顯示大字英文</strong>（abc、def、ghi、jkl、mno、pqrs、tuv、wxyz），<strong>數字模式只顯示數字</strong>，唔會英數一齊出。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；左上角係標點（. , ? ! ' 輪住出），底行中間係<strong>空格</strong>，左面 ⏎ 係<strong>換行</strong>，右面 <strong>英/數</strong> 掣直接切換上面九宮格打英文定數字（掣下面寫住而家邊個模式）。下面係<strong>細字快速鍵盤</strong>：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤，⌄ 可以收起下面鍵盤令上面九宮格變大。中間候選行第一個係你打緊嘅英文，撳佢就入字；打一至兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），打三至五個字母就出<strong>倉頡全碼</strong>字（例如打 hqi「竹手戈」出「我」、打 oiar「人戈日口」出「倉」；未打晒全碼都會先出啱開頭嘅字，撳「›」睇下一頁），即係<strong>英文、速成、倉頡一齊用</strong>，好似手機嗰種合體鍵盤。打英文生字仲有<strong>中文聯想詞</strong>，例如打 apple 出「蘋果」同 🍎、打 cat 出「貓」同 🐱，撳佢即刻入中文詞，揀完中文嗰行變<strong>聯想字</strong>，行尾仲有<strong>「同音」</strong>掣，撳佢嗰行變同音字，撳一個即刻換走啱啱揀嗰個字，撳「›」睇下一頁同音字，撳「聯想」返去；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打。撳返「筆劃」就打中文。</li>
         <li><strong>Emoji</strong>：筆劃模式撳底行左邊 😀、英數模式撳下面鍵盤底行 😀（或者候選行右邊 😀），下面會彈出 emoji 選擇，分常用、笑臉、手勢、心心、食物、動物、天氣、物件，撳一個即刻入字，可以連續撳幾個，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
+        <li><strong>日文假名</strong>：撳 <strong>あ</strong>（筆劃模式底行 😀 隔籬；英數模式下面鍵盤底行同候選行右邊都有），下面彈出假名選擇，分<strong>平假名、片假名、符號</strong>三頁，五十音咁排（あ行、か行、さ行…），連濁音（が、ざ、だ、ば）、半濁音（ぱ行）、細字（ゃ、ゅ、ょ、っ）同長音「ー」、日文標點「、。・「」」都有，每個假名下面仲有拼音（あ a、か ka、し shi）。撳一個即刻入字，可以連續撳幾個砌成日文詞，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
+        <li><strong>語音輸入</strong>：唔記得個字點打，撳 <strong>🎤</strong>（筆劃模式底行 あ 隔籬；英數模式下面鍵盤底行同候選行右邊都有；電腦版喺文字區下面「🎤 語音」），下面彈出語音頁即刻開始聽，<strong>預設粵語</strong>，上面可以揀<strong>國語、日文、英文</strong>，聽緊嗰陣轉語言都得。講嘅字定咗就自動入全文，撳紅色「停」或者「完成」停低，入面仲有 ⌫ 刪字改錯字。要用 Chrome／Edge／Safari 等支援語音辨識嘅瀏覽器，第一次用要允許咪高峰；辨識由瀏覽器做，Chrome 會將聲音傳去佢嘅伺服器辨識，唔撳 🎤 就唔會開咪。</li>
         <li>手機版係<strong>固定一屏</strong>，短屏都夠位：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），「筆劃／英數+倉頡」同「全文／複製」喺同一行，畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載、清空同「點用？」說明。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，返到筆劃鍵先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
         <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部首資料，再自行重新設計九宮格嘅對應邏輯。先撳一劃，九格變候選字同部首，撳部首縮窄再揀字；唔識部首亦可以逐劃打。收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
       </ul>
-      <p class="small">九宮格筆劃輸入法：字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）嘅筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）同粵拼詞庫（rime-cantonese）整理；同音字按 rime-cantonese 上游粵拼單字表（CC BY 4.0）整理；倉頡全碼碼表源自開源 rime-cangjie 倉頡五代碼表（GPL），只保留本頁出到嘅字，同粵音同聲調先算同音，預設／常用讀音嘅同音字排先，罕見讀音嘅排後面。成版喺瀏覽器入面行，打嘅字唔會傳去任何地方。</p>
+      <p class="small">九宮格筆劃輸入法：字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）嘅筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）同粵拼詞庫（rime-cantonese）整理；同音字按 rime-cantonese 上游粵拼單字表（CC BY 4.0）整理；倉頡全碼碼表源自開源 rime-cangjie 倉頡五代碼表（GPL），只保留本頁出到嘅字，同粵音同聲調先算同音，預設／常用讀音嘅同音字排先，罕見讀音嘅排後面。打字同字庫全部喺瀏覽器入面行；只有撳 🎤 用語音嗰陣，瀏覽器先會開咪做辨識（Chrome 會將聲音傳去佢嘅伺服器），唔用語音就唔會傳任何嘢出去。</p>
     </div>
   </details>
 </main>
@@ -972,6 +1029,34 @@
     </div>
     <div id="emojiTabs" role="group" aria-label="emoji 分類"></div>
     <div id="emojiGrid"></div>
+  </div>
+</div>
+
+<div id="kanaSheet" role="dialog" aria-modal="true" aria-label="揀日文假名" aria-hidden="true">
+  <div id="kanaBackdrop"></div>
+  <div id="kanaPanel">
+    <div id="kanaHead">
+      <span class="title">日文假名 あア</span>
+      <button type="button" class="emoji-btn" id="kanaDelBtn" aria-label="刪字">⌫ 刪字</button>
+      <button type="button" class="emoji-btn" id="kanaCloseBtn">完成</button>
+    </div>
+    <div id="kanaTabs" role="group" aria-label="假名分類"></div>
+    <div id="kanaGrid"></div>
+  </div>
+</div>
+
+<div id="voiceSheet" role="dialog" aria-modal="true" aria-label="語音輸入" aria-hidden="true">
+  <div id="voiceBackdrop"></div>
+  <div id="voicePanel">
+    <div id="voiceHead">
+      <span class="title">語音輸入 🎤</span>
+      <button type="button" class="emoji-btn" id="voiceDelBtn" aria-label="刪字">⌫ 刪字</button>
+      <button type="button" class="emoji-btn" id="voiceCloseBtn">完成</button>
+    </div>
+    <div id="voiceLangs" role="group" aria-label="語音語言"></div>
+    <button type="button" id="voiceMicBtn" aria-pressed="false">🎤 開始講嘢（粵語）</button>
+    <div id="voiceStatus" aria-live="polite"></div>
+    <div id="voicePreview">講嘅字會喺度出現，定咗就自動入全文。</div>
   </div>
 </div>
 
@@ -2214,9 +2299,11 @@ function renderStrip(){
   var hint = document.createElement("div");
   hint.className = "strip-hint";
   hint.textContent = enSub === "num"
-    ? "上面數字模式 — 撳「英/數」返英文"
-    : "上面連按／下面撳鍵入英文，候選喺呢行";
+    ? "數字模式，撳英/數轉英文"
+    : "撳鍵入英文，候選喺呢行";
   candStrip.appendChild(hint);
+  stripBtn("strip-voice-open", "🎤", "語音輸入（講嘢入字）", function(){ openVoice(); });
+  stripBtn("strip-kana-open", "あ", "揀日文假名", function(){ openKana(); });
   stripBtn("strip-emoji-open", "😀", "揀 emoji", function(){ openEmoji(); });
 }
 function t9KeyEl(cls, aria, onClick){
@@ -2409,17 +2496,19 @@ function renderQwerty(){
   /* bottom row: collapse, ?123, space, . , enter */
   var rBot = row("");
   key(rBot, "q-fn", "收起下方快速鍵盤，上面九宮格變大", "⌄",
-    function(){ qwertyCollapsed = true; renderQwerty(); refocus(); }, 1.2);
+    function(){ qwertyCollapsed = true; renderQwerty(); refocus(); }, 1.1);
   key(rBot, "q-fn", qwertySym ? "返英文鍵盤" : "符號鍵盤",
     qwertySym ? "ABC" : "?123",
     function(){
       qwertySym = !qwertySym;
       if (!qwertySym) qwertySymPage = 0;
       renderQwerty(); refocus();
-    }, 1.4);
-  key(rBot, "q-fn", "揀 emoji", "😀", function(){ openEmoji(); }, 1.2);
+    }, 1.3);
+  key(rBot, "q-fn", "揀 emoji", "😀", function(){ openEmoji(); }, 1.0);
+  key(rBot, "q-fn", "揀日文假名（平假名、片假名）", "あ", function(){ openKana(); }, 1.0);
+  key(rBot, "q-fn", "語音輸入（講嘢入字，粵語預設）", "🎤", function(){ openVoice(); }, 1.0);
   key(rBot, "", "空格", "<span class='q-space-label'>空格</span>",
-    function(){ enSpace(); refocus(); }, 2.7);
+    function(){ enSpace(); refocus(); }, 1.6);
   key(rBot, "", "句號", ".", function(){ enPressSymbol("."); });
   key(rBot, "", "逗號", ",", function(){ enPressSymbol(","); });
   key(rBot, "q-enter", "換行", "⏎",
@@ -2467,12 +2556,14 @@ function renderEmoji(){
     b.className = "emoji-cell";
     b.textContent = e;
     b.setAttribute("aria-label", "入 " + e);
-    b.addEventListener("click", function(){ insertEmoji(e); });
+    b.addEventListener("click", function(){ insertPicked(e); });
     emojiGrid.appendChild(b);
   });
   emojiGrid.scrollTop = 0;
 }
 function openEmoji(){
+  closeKanaSheet();
+  closeVoiceSheet();
   renderEmoji();
   emojiSheet.classList.add("on");
   emojiSheet.setAttribute("aria-hidden", "false");
@@ -2482,7 +2573,7 @@ function closeEmoji(){
   emojiSheet.setAttribute("aria-hidden", "true");
   refocus();
 }
-function insertEmoji(e){
+function insertPicked(e){
   if (enBuffer) enCommitBuffer("");
   if (composing.length) resetZh();
   insertText(e);
@@ -2493,7 +2584,7 @@ function insertEmoji(e){
 document.getElementById("zhEmojiBtn").addEventListener("click", openEmoji);
 document.getElementById("emojiCloseBtn").addEventListener("click", closeEmoji);
 document.getElementById("emojiBackdrop").addEventListener("click", closeEmoji);
-document.getElementById("emojiDelBtn").addEventListener("click", function(){
+function sheetDelete(){
   /* delete one whole grapheme so ZWJ emoji come off in one tap */
   if (enBuffer){ enBackspace(); return; }
   var start = (textEl.selectionStart == null) ? textEl.value.length : textEl.selectionStart;
@@ -2515,9 +2606,408 @@ document.getElementById("emojiDelBtn").addEventListener("click", function(){
   lastChar = ""; homoChar = ""; enHomo = false; enLastWord = "";
   punctCycle.idx = -1;
   updateCount(); refresh(); renderStrip(); syncFloat();
-});
+}
+document.getElementById("emojiDelBtn").addEventListener("click", sheetDelete);
+document.getElementById("kanaDelBtn").addEventListener("click", sheetDelete);
 document.addEventListener("keydown", function(ev){
-  if (ev.key === "Escape" && emojiSheet.classList.contains("on")) closeEmoji();
+  if (ev.key !== "Escape") return;
+  if (emojiSheet.classList.contains("on")) closeEmoji();
+  if (kanaSheet.classList.contains("on")) closeKana();
+  if (voiceSheet.classList.contains("on")) closeVoice();
+});
+
+/* ---------- kana sheet （日文假名） ----------
+   Same bottom overlay as emoji, opened from the あ key (stroke
+   bottom row, QWERTY bottom row, or the candidate-strip hint):
+   press あ, then pick hiragana / katakana directly, like the
+   reference keyboard. Gojuon rows in five vowel columns with
+   romaji under each kana, plus dakuten, handakuten, small kana
+   and Japanese punctuation. Tap to insert, keep tapping to build
+   a word, 完成 or tap outside to close; the tab last used is
+   remembered for the session. */
+var KANA_CATS = [
+  ["平假名", [
+    ["五十音", [
+      "あa いi うu えe おo",
+      "かka きki くku けke こko",
+      "さsa しshi すsu せse そso",
+      "たta ちchi つtsu てte とto",
+      "なna にni ぬnu ねne のno",
+      "はha ひhi ふfu へhe ほho",
+      "まma みmi むmu めme もmo",
+      "やya . ゆyu . よyo",
+      "らra りri るru れre ろro",
+      "わwa . . . をwo",
+      "んn . . . ."
+    ]],
+    ["濁音・半濁音", [
+      "がga ぎgi ぐgu げge ごgo",
+      "ざza じji ずzu ぜze ぞzo",
+      "だda ぢji づzu でde どdo",
+      "ばba びbi ぶbu べbe ぼbo",
+      "ぱpa ぴpi ぷpu ぺpe ぽpo"
+    ]],
+    ["細字", [
+      "ぁa ぃi ぅu ぇe ぉo",
+      "ゃya ゅyu ょyo っtsu ゎwa",
+      "ゔvu ゐwi ゑwe . ."
+    ]]
+  ]],
+  ["片假名", [
+    ["五十音", [
+      "アa イi ウu エe オo",
+      "カka キki クku ケke コko",
+      "サsa シshi スsu セse ソso",
+      "タta チchi ツtsu テte トto",
+      "ナna ニni ヌnu ネne ノno",
+      "ハha ヒhi フfu ヘhe ホho",
+      "マma ミmi ムmu メme モmo",
+      "ヤya . ユyu . ヨyo",
+      "ラra リri ルru レre ロro",
+      "ワwa . . . ヲwo",
+      "ンn ー長音 ・中點 . ."
+    ]],
+    ["濁音・半濁音", [
+      "ガga ギgi グgu ゲge ゴgo",
+      "ザza ジji ズzu ゼze ゾzo",
+      "ダda ヂji ヅzu デde ドdo",
+      "バba ビbi ブbu ベbe ボbo",
+      "パpa ピpi プpu ペpe ポpo"
+    ]],
+    ["細字", [
+      "ァa ィi ゥu ェe ォo",
+      "ャya ュyu ョyo ッtsu ヮwa",
+      "ヴvu ヰwi ヱwe ヵka ヶke"
+    ]]
+  ]],
+  ["符號", [
+    ["日文標點", [
+      "ー 、 。 ・ ！",
+      "？ 「 」 『 』",
+      "（ ） 【 】 〈",
+      "〉 《 》 〜 …",
+      "： ； ／ ＼ ＿"
+    ]],
+    ["記號", [
+      "゛ ゜ ゝ ゞ ヽ",
+      "ヾ 々 〆 〒 〓",
+      "＠ ＃ ＄ ％ ＆",
+      "＊ ＋ ＝ ＜ ＞",
+      "￥ £ € ° ℃"
+    ]]
+  ]]
+];
+var kanaSheet = document.getElementById("kanaSheet");
+var kanaTabs = document.getElementById("kanaTabs");
+var kanaGrid = document.getElementById("kanaGrid");
+var kanaCat = 0;
+function renderKana(){
+  kanaTabs.innerHTML = "";
+  KANA_CATS.forEach(function(cat, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoji-tab";
+    b.textContent = cat[0];
+    b.setAttribute("aria-pressed", i === kanaCat ? "true" : "false");
+    b.addEventListener("click", function(){ kanaCat = i; renderKana(); });
+    kanaTabs.appendChild(b);
+  });
+  kanaGrid.innerHTML = "";
+  KANA_CATS[kanaCat][1].forEach(function(sec){
+    var h = document.createElement("div");
+    h.className = "kana-sec";
+    h.textContent = sec[0];
+    kanaGrid.appendChild(h);
+    sec[1].forEach(function(row){
+      row.split(" ").forEach(function(tok){
+        if (tok === "."){
+          var gap = document.createElement("div");
+          gap.className = "kana-gap";
+          gap.setAttribute("aria-hidden", "true");
+          kanaGrid.appendChild(gap);
+          return;
+        }
+        var glyph = tok.charAt(0), romaji = tok.slice(1);
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "kana-cell";
+        b.setAttribute("aria-label", "入 " + glyph + (romaji ? "（" + romaji + "）" : ""));
+        var g = document.createElement("span");
+        g.className = "g";
+        g.textContent = glyph;
+        b.appendChild(g);
+        if (romaji){
+          var r = document.createElement("span");
+          r.className = "r";
+          r.textContent = romaji;
+          b.appendChild(r);
+        }
+        b.addEventListener("click", function(){ insertPicked(glyph); });
+        kanaGrid.appendChild(b);
+      });
+    });
+  });
+  kanaGrid.scrollTop = 0;
+}
+function openKana(){
+  closeVoiceSheet();
+  emojiSheet.classList.remove("on");
+  emojiSheet.setAttribute("aria-hidden", "true");
+  renderKana();
+  kanaSheet.classList.add("on");
+  kanaSheet.setAttribute("aria-hidden", "false");
+}
+function closeKanaSheet(){
+  kanaSheet.classList.remove("on");
+  kanaSheet.setAttribute("aria-hidden", "true");
+}
+function closeKana(){
+  closeKanaSheet();
+  refocus();
+}
+document.getElementById("zhKanaBtn").addEventListener("click", openKana);
+document.getElementById("kanaCloseBtn").addEventListener("click", closeKana);
+document.getElementById("kanaBackdrop").addEventListener("click", closeKana);
+
+/* ---------- voice input （語音輸入） ----------
+   For the moment a character's strokes are forgotten: tap 🎤 (stroke
+   bottom row, QWERTY bottom row, candidate-strip hint, or the desktop
+   text tools) and the sheet opens already listening — Cantonese by
+   default, with 國語 / 日文 / 英文 tabs on top that can be switched
+   mid-listen. Recognition is the browser's own SpeechRecognition
+   (Chrome / Edge / Safari; Firefox has none, and Chrome sends the
+   audio to its own service — the help text says so). Final results
+   insert at the caret straight away, interim results preview in the
+   sheet, and listening auto-restarts after Chrome's end-of-pause
+   stop until the user taps 停 or 完成. Nothing here runs, and the
+   microphone never opens, until 🎤 is tapped. */
+var VOICE_LANGS = [
+  { label: "粵語", code: "yue-Hant-HK", fallback: "zh-HK",
+    hint: "例如講「唔該晒，聽日見」。" },
+  { label: "國語", code: "zh-TW", fallback: "",
+    hint: "例如講「謝謝，明天見」。" },
+  { label: "日文", code: "ja-JP", fallback: "",
+    hint: "例えば「ありがとう」と話してください。" },
+  { label: "英文", code: "en-US", fallback: "",
+    hint: "For example, say “thank you”." }
+];
+var voiceSheet = document.getElementById("voiceSheet");
+var voiceLangsEl = document.getElementById("voiceLangs");
+var voiceMicBtn = document.getElementById("voiceMicBtn");
+var voiceStatusEl = document.getElementById("voiceStatus");
+var voicePreviewEl = document.getElementById("voicePreview");
+var SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var voiceLang = VOICE_LANGS[0];   /* 粵語預設 */
+var voiceCode = voiceLang.code;   /* may fall back, e.g. yue-Hant-HK -> zh-HK */
+var voiceRec = null;
+var voiceWant = false;            /* user wants listening; survives auto-restart */
+var voiceListening = false;
+var voiceSilent = 0;              /* consecutive no-speech ends */
+var voiceRestartTimer = null;
+var voiceHeard = "";              /* last final transcript, shown in the preview */
+
+function setVoiceStatus(msg){ voiceStatusEl.textContent = msg; }
+function renderVoice(){
+  voiceLangsEl.innerHTML = "";
+  VOICE_LANGS.forEach(function(l){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoji-tab voice-lang";
+    b.textContent = l.label;
+    b.setAttribute("aria-pressed", l === voiceLang ? "true" : "false");
+    b.setAttribute("aria-label", "語音語言：" + l.label);
+    b.addEventListener("click", function(){ setVoiceLang(l); });
+    voiceLangsEl.appendChild(b);
+  });
+  voiceMicBtn.classList.toggle("listening", voiceWant);
+  voiceMicBtn.setAttribute("aria-pressed", voiceWant ? "true" : "false");
+  if (!SpeechRecCtor){
+    voiceMicBtn.disabled = true;
+    voiceMicBtn.textContent = "🎤 呢個瀏覽器唔支援語音";
+  } else {
+    voiceMicBtn.disabled = false;
+    voiceMicBtn.textContent = voiceWant
+      ? "⏹ 聽緊（" + voiceLang.label + "）…撳一下停"
+      : "🎤 開始講嘢（" + voiceLang.label + "）";
+  }
+}
+function setVoiceLang(l){
+  if (l === voiceLang) return;
+  voiceLang = l;
+  voiceCode = l.code;
+  voiceSilent = 0;
+  renderVoice();
+  if (voiceWant && voiceRec){
+    /* stop the current recognizer; its onend restarts in the new language */
+    setVoiceStatus("轉緊做" + l.label + "…");
+    try { voiceRec.stop(); } catch (e) {}
+  } else if (voiceWant){
+    startVoiceRec();
+  } else {
+    setVoiceStatus("已揀" + l.label + "。撳下面個掣開始講。" + l.hint);
+  }
+}
+function insertVoiceText(t){
+  var s = t.replace(/^\s+/, "").replace(/\s+$/, "");
+  if (!s) return;
+  var caret = (textEl.selectionStart == null) ? textEl.value.length : textEl.selectionStart;
+  var prev = caret > 0 ? textEl.value.charAt(caret - 1) : "";
+  /* English phrases run together without this: "hello" + "world" */
+  if (/[A-Za-z0-9]/.test(prev) && /^[A-Za-z0-9]/.test(s)) s = " " + s;
+  var after = insertText(s);
+  voiceHeard = s.replace(/^\s+/, "");
+  var chars = Array.from(s);
+  var last = chars.length ? chars[chars.length - 1] : "";
+  if (/[㐀-鿿豈-﫿]/.test(last)){
+    /* association / homophone views can follow the spoken character */
+    lastChar = last;
+    homoCaret = after;
+  } else {
+    lastChar = "";
+  }
+  enHomo = false;
+  var words = s.toLowerCase().match(/[a-z']+/g);
+  enLastWord = words ? words[words.length - 1] : "";
+  punctCycle.idx = -1;
+  refresh(); renderStrip(); syncFloat();
+}
+function startVoiceRec(){
+  if (!SpeechRecCtor || voiceListening) return;
+  if (enBuffer) enCommitBuffer("");
+  if (composing.length) resetZh();
+  var rec;
+  try {
+    rec = new SpeechRecCtor();
+  } catch (e) {
+    voiceWant = false;
+    renderVoice();
+    setVoiceStatus("開唔到語音辨識，試下用 Chrome／Edge／Safari 開呢頁再撳 🎤。");
+    return;
+  }
+  voiceRec = rec;
+  rec.lang = voiceCode;
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.onstart = function(){
+    voiceListening = true;
+    renderVoice();
+    setVoiceStatus("聽緊（" + voiceLang.label + "）…講啦。" + voiceLang.hint +
+      " 講完撳「停」或者「完成」。");
+  };
+  rec.onresult = function(e){
+    voiceSilent = 0;
+    var interim = "";
+    for (var i = e.resultIndex; i < e.results.length; i++){
+      var r = e.results[i];
+      if (r.isFinal) insertVoiceText(r[0].transcript);
+      else interim += r[0].transcript;
+    }
+    if (interim) voicePreviewEl.textContent = interim;
+    else if (voiceHeard)
+      voicePreviewEl.textContent = "已入：「" + voiceHeard + "」— 繼續講，或者撳「完成」。";
+  };
+  rec.onerror = function(e){
+    var err = e.error || "";
+    if (err === "aborted") return;
+    if (err === "no-speech"){
+      voiceSilent++;
+      if (voiceSilent >= 5){
+        voiceWant = false;
+        setVoiceStatus("好耐未聽到聲，先停低。撳下面個掣可以再講。");
+      } else {
+        setVoiceStatus("未聽到聲，講大聲少少，或者近啲個咪…");
+      }
+      return;
+    }
+    if (err === "language-not-supported" && voiceLang.fallback
+        && voiceCode !== voiceLang.fallback){
+      voiceCode = voiceLang.fallback;
+      setVoiceStatus("呢個瀏覽器用唔到 " + voiceLang.code +
+        "，轉用 " + voiceCode + " 試下…");
+      return; /* onend restarts with the fallback code */
+    }
+    voiceWant = false;
+    if (err === "not-allowed" || err === "service-not-allowed")
+      setVoiceStatus("咪高峰被拒絕咗。去瀏覽器設定允許呢頁用咪高峰，或者用 Chrome 開呢頁再撳 🎤。");
+    else if (err === "audio-capture")
+      setVoiceStatus("搵唔到咪高峰，檢查下部機有冇咪、或者有冇俾其他程式佔用。");
+    else if (err === "network")
+      setVoiceStatus("語音辨識要上網，而家連唔到辨識服務，檢查網絡再試。");
+    else if (err === "language-not-supported")
+      setVoiceStatus("呢個瀏覽器唔支援" + voiceLang.label +
+        "語音辨識，試下揀其他語言或者轉 Chrome。");
+    else
+      setVoiceStatus("語音辨識出咗問題（" + err + "），撳下面個掣再試。");
+    renderVoice();
+  };
+  rec.onend = function(){
+    voiceListening = false;
+    if (voiceRec === rec) voiceRec = null;
+    if (voiceWant && voiceSheet.classList.contains("on")){
+      /* Chrome stops after a pause even in continuous mode; keep
+         listening until the user taps 停 or 完成 */
+      clearTimeout(voiceRestartTimer);
+      voiceRestartTimer = setTimeout(function(){
+        if (voiceWant) startVoiceRec();
+      }, 250);
+    } else {
+      renderVoice();
+    }
+  };
+  try { rec.start(); } catch (e) { voiceListening = false; }
+}
+function startVoice(){
+  if (!SpeechRecCtor){
+    renderVoice();
+    setVoiceStatus("呢個瀏覽器唔支援語音輸入。試下用 Chrome、Edge 或者 Safari 開呢頁，撳 🎤 就講得。");
+    return;
+  }
+  voiceWant = true;
+  voiceSilent = 0;
+  renderVoice();
+  setVoiceStatus("開緊咪高峰（" + voiceLang.label + "）…第一次用要撳「允許」。");
+  startVoiceRec();
+}
+function stopVoice(msg){
+  voiceWant = false;
+  clearTimeout(voiceRestartTimer);
+  if (voiceRec){ try { voiceRec.stop(); } catch (e) {} }
+  renderVoice();
+  if (msg) setVoiceStatus(msg);
+}
+function openVoice(){
+  emojiSheet.classList.remove("on");
+  emojiSheet.setAttribute("aria-hidden", "true");
+  closeKanaSheet();
+  voiceHeard = "";
+  voicePreviewEl.textContent = "講嘅字會喺度出現，定咗就自動入全文。";
+  renderVoice();
+  voiceSheet.classList.add("on");
+  voiceSheet.setAttribute("aria-hidden", "false");
+  /* tapping 🎤 means speak now; the language tabs switch live */
+  startVoice();
+}
+function closeVoiceSheet(){
+  if (voiceWant || voiceRec) stopVoice();
+  voiceSheet.classList.remove("on");
+  voiceSheet.setAttribute("aria-hidden", "true");
+}
+function closeVoice(){
+  closeVoiceSheet();
+  refocus();
+}
+voiceMicBtn.addEventListener("click", function(){
+  if (voiceWant) stopVoice("已停。撳下面個掣可以再講，上面可以轉語言。");
+  else startVoice();
+});
+document.getElementById("zhVoiceBtn").addEventListener("click", openVoice);
+document.getElementById("voiceBtn").addEventListener("click", openVoice);
+document.getElementById("voiceCloseBtn").addEventListener("click", closeVoice);
+document.getElementById("voiceBackdrop").addEventListener("click", closeVoice);
+document.getElementById("voiceDelBtn").addEventListener("click", sheetDelete);
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden && voiceWant) stopVoice("已停。撳下面個掣可以再講。");
 });
 
 /* ---------- responsive placement ----------
