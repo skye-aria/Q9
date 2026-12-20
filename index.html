@@ -257,6 +257,70 @@
   #zhTools [data-punct]{flex:.8;}
   #zhTools .zh-key.space{flex:1.5;}
   #zhTools .zh-key.enter{flex:1.35;}
+
+  /* handwriting page: fourth position of the page-one switch
+     （筆劃／英文／數字／手寫）. It takes the nine-grid's place in the
+     same panel — status row, writing board, ten candidates in two
+     rows — so the one-screen layout never grows. The bottom row
+     (emoji / kana / voice / punctuation / space / enter) stays.
+     Recognition is on-device against the embedded stroke table;
+     nothing is sent anywhere. */
+  #handBox{display:none;}
+  .panel-input.nine-hand #handBox{
+    display:flex; flex-direction:column; order:6; flex:1; min-height:0;
+  }
+  .panel-input.nine-hand #zhHead,
+  .panel-input.nine-hand #pickbanner,
+  .panel-input.nine-hand #candStrip,
+  .panel-input.nine-hand #t9Pad,
+  .panel-input.nine-hand .keypad{display:none !important;}
+  .panel-input.alnum #handBox{display:none !important;}
+  /* portrait/desktop: head, board, candidates stacked. #handSide is
+     transparent here; short landscape turns it into a real column
+     beside the board (see landscape block). */
+  #handSide{display:contents;}
+  #handHead{order:1; flex:none; display:flex; align-items:center; gap:6px; height:36px;}
+  #handStatus{
+    flex:1; min-width:0; font-weight:800; font-size:15px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #handHead .mini{flex:none; min-width:62px; min-height:34px; padding:5px 10px;}
+  #handHomoBtn{background:var(--purple); border-color:var(--purple-line); color:#ffffff;}
+  #handHomoBtn:active{background:var(--purple-active);}
+  #handHomoBtn:disabled{opacity:.38;}
+  #handCanvasWrap{
+    order:2; position:relative; flex:1; min-height:0; margin-top:6px;
+    border:1.5px solid var(--key-line); border-radius:14px;
+    background:var(--panel2); overflow:hidden;
+  }
+  #handCanvas{
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    touch-action:none; cursor:crosshair;
+    -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+  }
+  #handPlaceholder{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:20px; font-weight:700; pointer-events:none;
+  }
+  #handGrid{
+    order:3; flex:none; display:grid; gap:6px; margin-top:6px;
+    grid-template-columns:repeat(5,minmax(0,1fr)) 58px;
+  }
+  .hand-cand{
+    min-height:52px; min-width:0; padding:2px; border-radius:12px;
+    border:1px solid var(--key-line); background:var(--key); color:var(--ink);
+    box-shadow:0 3px 0 var(--key-line); font-size:30px; font-weight:700; line-height:1.1;
+  }
+  .hand-cand:active{transform:translateY(2px); box-shadow:0 1px 0 var(--key-line); background:var(--accent-soft);}
+  .hand-cand.first{border-color:var(--accent);}
+  .hand-cand:disabled{opacity:.32; box-shadow:none;}
+  .hand-fn{
+    min-height:52px; min-width:0; padding:2px; border-radius:12px;
+    border:1px solid var(--key-line); background:var(--panel2); color:var(--ink);
+    box-shadow:0 3px 0 var(--key-line); font-size:15px; font-weight:800; white-space:nowrap;
+  }
+  .hand-fn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--key-line); background:var(--accent-soft);}
+  .hand-fn:disabled{opacity:.4; box-shadow:none;}
   /* emoji / kana sheets: bottom overlays, so opening one never
      changes the one-screen keyboard layout underneath */
   #emojiSheet,#kanaSheet,#voiceSheet{display:none;}
@@ -648,6 +712,15 @@
     .strip-zh{font-size:min(25px,3.6svh);}
     .strip-exact{font-size:min(20px,3svh);}
     #zhTools{flex:none; height:42px; margin-top:6px; gap:6px;}
+    /* handwriting page on phones: board takes the height the
+       nine-grid would, candidates stay two short rows */
+    #handHead{height:34px;}
+    #handHead .mini{min-width:58px; min-height:32px; padding:4px 8px;}
+    #handStatus{font-size:14px;}
+    #handPlaceholder{font-size:18px;}
+    #handGrid{grid-template-columns:repeat(5,minmax(0,1fr)) 52px; gap:5px; margin-top:5px;}
+    .hand-cand{min-height:48px; font-size:min(30px,4.4svh); border-radius:10px;}
+    .hand-fn{min-height:48px; font-size:14px; border-radius:10px;}
     .zh-key{min-height:0; border-radius:10px; font-size:min(23px,3.4svh);}
     .zh-key.space,.zh-key.enter{font-size:min(16px,2.6svh);}
     .key{min-height:0; min-width:0; overflow:hidden; padding:2px; gap:0;}
@@ -841,6 +914,11 @@
     .panel-input.alnum #candStrip,
     .panel-input.nine-abc #candStrip{height:42px;}
     #zhTools{height:38px;}
+    /* short portrait: handwriting rows shrink a little so the
+       board keeps a usable height */
+    #handHead{height:32px;}
+    #handHead .mini{min-height:30px;}
+    .hand-cand,.hand-fn{min-height:44px;}
     .panel{padding:8px;}
   }
   /* portrait: 倉頡速成 key type follows the width-based keyboard
@@ -902,6 +980,20 @@
     }
     .panel-input.alnum #candStrip{grid-area:strip; height:42px;}
     .panel-input.alnum #qwerty{grid-area:qwerty; height:auto; min-height:0; margin-top:6px;}
+    /* handwriting landscape: board on the left, status + candidates
+       in a column on the right, bottom row under both */
+    .panel-input.nine-hand{
+      grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+      grid-template-rows:auto minmax(0,1fr) auto;
+      grid-template-areas:"switch switch" "hand hand" "zh zh";
+    }
+    .panel-input.nine-hand #handBox{grid-area:hand; flex-direction:row; gap:10px; min-height:0;}
+    #handCanvasWrap{order:1; flex:1.1; margin-top:0;}
+    #handSide{order:2; display:flex; flex-direction:column; flex:1; min-width:0;}
+    #handHead{height:32px;}
+    #handGrid{margin-top:6px;}
+    .hand-cand,.hand-fn{min-height:42px;}
+    .hand-cand{font-size:min(28px,7svh);}
     .t9-digit{font-size:min(28px,7svh);}
     .t9-letters.big{font-size:min(30px,8svh); letter-spacing:1px;}
     .t9-num{font-size:13px;}
@@ -958,6 +1050,15 @@
     .key.center .glyph.small{font-size:min(22px,4.2svh);}
     .key.fn .glyph.small{font-size:min(18px,3.5svh);}
     .key .name{font-size:min(12px,2.6svh);}
+    /* extremely short portrait: handwriting candidates and status
+       shrink with the height so the board does not vanish */
+    #handHead{height:30px;}
+    #handHead .mini{min-width:52px; min-height:28px; padding:3px 6px; font-size:13px;}
+    #handStatus{font-size:13px;}
+    #handPlaceholder{font-size:15px;}
+    .hand-cand,.hand-fn{min-height:38px;}
+    .hand-cand{font-size:min(24px,5.2svh);}
+    .hand-fn{font-size:13px;}
   }
   @media (max-width:380px){
     #clearBtn{min-width:88px; padding:8px 8px;}
@@ -1033,6 +1134,11 @@
     .key.wide .glyph,.key .glyph.small{font-size:19px;}
     .key.fn .glyph{font-size:23px;}
     #zhTools{flex:none; height:40px; margin-top:7px;}
+    /* handwriting on desktop: big board for the mouse, candidates
+       the same size as the other candidate rows */
+    #handHead{height:36px;}
+    .hand-cand,.hand-fn{min-height:54px;}
+    .hand-cand{font-size:31px;}
     .zh-key{min-height:0; font-size:22px;}
     .zh-key.space,.zh-key.enter{font-size:16px;}
 
@@ -1134,6 +1240,7 @@
           <button type="button" id="nineZh" aria-pressed="true" aria-label="筆劃（再撳一次變返基本九格）">筆劃</button>
           <button type="button" id="nineAbc" aria-pressed="false">英文</button>
           <button type="button" id="nineNum" aria-pressed="false">數字</button>
+          <button type="button" id="nineHand" aria-pressed="false" aria-label="手寫（用手指寫一個字）">手寫</button>
         </div>
         <span id="nineHint">九格打中文</span>
       </div>
@@ -1161,6 +1268,22 @@
       <div id="qwerty" role="group" aria-label="倉頡速成鍵盤"></div>
 
       <div class="keypad" id="keypad"></div>
+
+      <div id="handBox" role="group" aria-label="手寫輸入">
+        <div id="handSide">
+          <div id="handHead">
+            <span id="handStatus" aria-live="polite">寫一個字</span>
+            <button type="button" class="mini" id="handUndoBtn" disabled>退一劃</button>
+            <button type="button" class="mini" id="handHomoBtn" aria-pressed="false" aria-label="同音字（換走剛揀嘅字）" disabled>同音</button>
+            <button type="button" class="mini" id="handDelBtn" aria-label="刪字（長按連刪）">⌫ 刪字</button>
+          </div>
+          <div id="handGrid" role="group" aria-label="手寫候選字"></div>
+        </div>
+        <div id="handCanvasWrap">
+          <canvas id="handCanvas" aria-label="手寫板：用手指或滑鼠寫一個字"></canvas>
+          <div id="handPlaceholder">喺度寫一個字</div>
+        </div>
+      </div>
 
       <div id="zhTools" role="group" aria-label="emoji、日文假名、語音輸入、常用標點、空格與換行">
         <button type="button" class="zh-key emoji" id="zhEmojiBtn" aria-label="揀 emoji">😀</button>
@@ -1201,13 +1324,14 @@
         <li>用實體鍵盤：數字鍵撳九格對應位置（左上 <kbd>7</kbd>、中間 <kbd>5</kbd>、右下 <kbd>3</kbd>），<kbd>0</kbd> 係底行中間掣（選字／下一頁），<kbd>*</kbd> 下一組／上一頁。<kbd>Enter</kbd> 或 <kbd>Space</kbd>：揀候選字第一個。<kbd>Backspace</kbd>：退一步（冇筆劃時刪字）。<kbd>Esc</kbd>：取消。</li>
         <li><strong>長按 ⌫ 刪字掣</strong>可以連續刪，唔使一下一下撳，鬆手即停。筆劃九格會先逐步退返（字表→部首組→筆劃）再刪字；英文九格同倉頡速成會先刪打緊嘅英文，再刪已入嘅字。</li>
         <li>標點有得撳：九格版面最底行有 <strong>， 、 。</strong> 同<strong>空格、換行</strong>掣，隨時撳得；撳<strong>換行</strong>會真係落下一行，浮動視窗會見到游標去咗新一行，上面仲會顯示而家第幾行。更多標點（？！：；「」…）電腦版喺文字區下面，手機版撳浮動視窗「全文」；筆劃九格用實體鍵盤打 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 亦會自動變中文標點。</li>
-        <li>打英文／數字唔使去第二頁：第一頁九格上面有<strong>「筆劃／英文／數字」</strong>切換，撳「英文」九格即刻變<strong>大字老式英文九宮格</strong>（老人家睇得清），撳「數字」變大字數字九宮格，撳返「筆劃」打中文。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；每鍵右上角有佢嘅數字（好似 <strong>abc2</strong>、def3），<strong>連按到尾就會出嗰個數字</strong>（abc 撳四下出 2）。左上角係標點（. , ? ! ' 輪住出，連按到尾出 1），底行左邊 <strong>Aa</strong> 轉大小寫（撳一下大寫、再撳大寫鎖定、再撳返小寫，掣上面寫住而家邊種），中間係<strong>空格</strong>，右邊 ⌫ 刪字，換行喺最底行。九格上面嗰行<strong>候選行</strong>第一個係你打緊嘅英文，撳佢就入字，旁邊仲有速成字同英文聯想（打 apple 出「蘋果」🍎）。數字九格底行左邊係<strong>小數點</strong>，中間 0，右邊 ⌫。</li>
+        <li>打英文／數字唔使去第二頁：第一頁九格上面有<strong>「筆劃／英文／數字／手寫」</strong>切換，撳「英文」九格即刻變<strong>大字老式英文九宮格</strong>（老人家睇得清），撳「數字」變大字數字九宮格，撳返「筆劃」打中文。英文<strong>連按同一鍵揀字母</strong>（ghi 撳兩下係 h，停一停或者撳第二個鍵就定落嚟）；每鍵右上角有佢嘅數字（好似 <strong>abc2</strong>、def3），<strong>連按到尾就會出嗰個數字</strong>（abc 撳四下出 2）。左上角係標點（. , ? ! ' 輪住出，連按到尾出 1），底行左邊 <strong>Aa</strong> 轉大小寫（撳一下大寫、再撳大寫鎖定、再撳返小寫，掣上面寫住而家邊種），中間係<strong>空格</strong>，右邊 ⌫ 刪字，換行喺最底行。九格上面嗰行<strong>候選行</strong>第一個係你打緊嘅英文，撳佢就入字，旁邊仲有速成字同英文聯想（打 apple 出「蘋果」🍎）。數字九格底行左邊係<strong>小數點</strong>，中間 0，右邊 ⌫。</li>
         <li>第二頁<strong>「倉頡速成」</strong>（手機版喺上面浮動視窗「全文／複製」嗰行切換）而家係<strong>獨立一頁</strong>，唔再同九宮格疊埋，鍵盤保持正常形狀貼喺底部，唔會跟住高屏拉長，短屏都唔擠：數字行加 QWERTY，字母鍵上面印住<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），撳鍵即入字母，快好多；⇧ 大寫（連撳兩下鎖定）、⌫ 刪字、底行有空格、. 、同藍色 ⏎ 換行，<strong>?123</strong> 開符號鍵盤。上面候選行第一個係你打緊嘅英文，撳佢就入字；打一至兩個字母同時出<strong>速成字</strong>（例如打 hi 出「我」），打三至五個字母就出<strong>倉頡全碼</strong>字（例如打 hqi「竹手戈」出「我」、打 oiar「人戈日口」出「倉」；未打晒全碼都會先出啱開頭嘅字，撳「›」睇下一頁），即係<strong>英文、速成、倉頡一齊用</strong>，好似手機嗰種合體鍵盤。打英文生字仲有<strong>中文聯想詞</strong>，例如打 apple 出「蘋果」同 🍎、打 cat 出「貓」同 🐱，撳佢即刻入中文詞，揀完中文嗰行變<strong>聯想字</strong>，行尾仲有<strong>「同音」</strong>掣，撳佢嗰行變同音字，撳一個即刻換走啱啱揀嗰個字，撳「›」睇下一頁同音字，撳「聯想」返去；英文亦有聯想詞俾你揀。亦可以直接用實體鍵盤打（大小寫跟鍵盤）。撳返「九格」就返第一頁。</li>
         <li><strong>Emoji</strong>：九格版面撳最底行左邊 😀、倉頡速成版面撳鍵盤底行 😀（或者候選行右邊 😀），下面會彈出 emoji 選擇，分常用、笑臉、手勢、心心、食物、動物、天氣、物件，撳一個即刻入字，可以連續撳幾個，撳「完成」或者撳出面收起，入面仲有 ⌫ 刪字。</li>
         <li><strong>日文假名</strong>：撳 <strong>あ</strong>（九格版面最底行 😀 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有），下面彈出假名選擇，分<strong>平假名、片假名、速音、符號</strong>四頁，五十音咁排（あ行、か行、さ行…），連濁音（が、ざ、だ、ば）、半濁音（ぱ行）、細字（ゃ、ゅ、ょ、っ）同長音「ー」、日文標點「、。・「」」都有，每個假名下面仲有拼音（あ a、か ka、し shi）。撳一個即刻入字，可以連續撳幾個砌成日文詞。<strong>速音</strong>就係用<strong>羅馬字打假名</strong>：入面有個英文鍵盤，打 <strong>ka</strong> 出か、<strong>shi</strong> 出し、<strong>arigatou</strong> 出ありがとう，上面即刻睇到砌緊嘅假名（未打完嘅拼音會粉紅色底線住），可以揀平假名定片假名（katakana 打法一樣，例如 <strong>ra-men</strong> 出ラーメン，<strong>-</strong> 係長音ー）；促音打雙子音（<strong>kk</strong> 出っk、gakkou 出がっこう），ん打 <strong>n</strong>（kanni 出かんに），細字ゃゅょ打 <strong>kya</strong> 嗰種（kyou 出きょう）。打好撳藍色<strong>「入字」</strong>入全文，唔使收起，可以即刻打下一個詞；撳「空格」入字加空格，⌫ 刪拼音，冇拼音嗰陣 ⌫ 就刪已入嘅字。撳「完成」或者撳出面收起。</li>
         <li><strong>語音輸入</strong>：唔記得個字點打，撳 <strong>🎤</strong>（九格版面最底行 あ 隔籬；倉頡速成版面鍵盤底行同候選行右邊都有；電腦版喺文字區下面「🎤 語音」），下面彈出語音頁（電腦／Android 即刻開始聽），<strong>預設粵語</strong>，上面可以揀<strong>國語、日文、英文</strong>，聽緊嗰陣轉語言都得。講嘅字定咗就自動入全文，撳紅色「停」或者「完成」停低，入面仲有 ⌫ 刪字改錯字。要用 Chrome／Edge／Safari 等支援語音辨識嘅瀏覽器，第一次用要允許咪高峰。<strong>iPhone</strong> 要用 Safari 本身開（Chrome、App 入面或者加到主畫面嘅版本用唔到語音），而且係<strong>一句一撳</strong>：撳語音頁下面個大掣講一句、講完自己停，再撳講下一句；用唔到先檢查 Safari 網站設定嘅「麥克風」係咪「允許」，同 iPhone「設定 → 一般 → 鍵盤 → 啟用聽寫」有冇開；辨識由瀏覽器做，Chrome 會將聲音傳去佢嘅伺服器辨識，唔撳 🎤 就唔會開咪。</li>
+        <li><strong>手寫</strong>：撳九格上面<strong>「手寫」</strong>，用手指（電腦用滑鼠）喺大板上面寫<strong>一個字</strong>，下面即刻出十個候選字，撳啱嗰個就入全文，之後下面變聯想字，可以撳聯想、或者直接寫下一個字。寫錯撳<strong>「退一劃」</strong>退返一劃，或者<strong>「清除」</strong>成個重寫（再撳一次藍色「手寫」掣都清除到）；揀錯字撳紫色<strong>「同音」</strong>換返同音字；候選唔啱撳<strong>「更多」</strong>翻頁。跟平時筆順一劃一劃寫、唔好連筆連到一嚿，認得準啲；手寫喺部機入面用字庫筆順配對，唔使上網，寫嘅字唔會傳出去。</li>
         <li>手機版係<strong>固定一屏</strong>，每一頁都只有一個鍵盤，短屏都夠位：上面浮動視窗固定顯示已打嘅字（最新打嘅字喺閃動游標前），「九格／倉頡速成」同「全文／複製」喺同一行，畫面唔會跳、唔使碌。撳「複製」即刻複製全文；撳「全文」展開睇晒同改字移游標，入面有標點、空格、換行、下載、清空同「點用？」說明。刪字／退一步用九宮格底行 ⌫（打緊字嗰陣係退一步，返到筆劃鍵先刪字，長按連刪）。按住浮動視窗上面條邊可以拖去其他位置。</li>
-        <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部首資料，再自行重新設計九宮格嘅對應邏輯。先撳一劃，九格變候選字同部首，撳部首縮窄再揀字；唔識部首亦可以逐劃打。收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
+        <li>呢個係<strong>九宮格筆劃輸入法</strong>：使用開源中文字庫嘅筆順同部首資料，再自行重新設計九宮格嘅對應邏輯。先撳一劃，九格變候選字同部首，撳部首縮窄再揀字；唔識部首亦可以逐劃打，或者去「手寫」頁用手指寫。收錄約一萬個常用字，連香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
       </ul>
       <p class="small">九宮格筆劃輸入法：字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）嘅筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）同粵拼詞庫（rime-cantonese）整理；同音字按 rime-cantonese 上游粵拼單字表（CC BY 4.0）整理；倉頡全碼碼表源自開源 rime-cangjie 倉頡五代碼表（GPL），只保留本頁出到嘅字，同粵音同聲調先算同音，預設／常用讀音嘅同音字排先，罕見讀音嘅排後面。打字同字庫全部喺瀏覽器入面行；只有撳 🎤 用語音嗰陣，瀏覽器先會開咪做辨識（Chrome 會將聲音傳去佢嘅伺服器），唔用語音就唔會傳任何嘢出去。</p>
     </div>
@@ -1388,7 +1512,7 @@ var helpSummary = document.getElementById("helpSummary");
 var helpSummaryText = helpSummary.textContent;
 
 var mode = "nine";         /* nine （第一頁九格） | cj （第二頁倉頡速成） */
-var nineSub = "zh";        /* zh 筆劃 | abc 英文 | num 數字： what the nine-grid does */
+var nineSub = "zh";        /* zh 筆劃 | abc 英文 | num 數字 | hand 手寫： page one's input */
 var composing = [];        /* tokens {glyph, pat} */
 var zhView = "stroke";     /* stroke | radical | char: what the nine keys show */
 var radicalFilter = 0;     /* chosen radical group, 0 = none */
@@ -1499,6 +1623,7 @@ function deleteBeforeCaret(){
   if (!composing.length) zhView = "stroke";
   updateCount();
   refresh(); renderStrip();
+  handSyncExternal();
   refocus();
 }
 
@@ -1996,6 +2121,7 @@ function insertPunct(p){
   insertText(p);
   lastChar = ""; enHomo = false; enLastWord = "";
   refresh(); renderStrip();
+  handSyncExternal();
 }
 function cyclePunct(){
   var caret = (textEl.selectionStart == null) ? textEl.value.length : textEl.selectionStart;
@@ -2618,23 +2744,28 @@ function cycleShift(){
   renderT9Pad(); renderQwerty(); renderStrip(); syncFloat();
   refocus();
 }
-/* switch what page one's nine-grid does: 筆劃 / 英文 / 數字 */
+/* switch what page one does: 筆劃 / 英文 / 數字 / 手寫 */
 function setNineSub(sub){
   if (sub === nineSub) return;
   if (enBuffer) enCommitBuffer("");
+  if (nineSub === "hand") handCancelRecognize();
   nineSub = sub;
   panelInput.classList.toggle("nine-abc", sub === "abc");
   panelInput.classList.toggle("nine-num", sub === "num");
+  panelInput.classList.toggle("nine-hand", sub === "hand");
   document.getElementById("nineZh").setAttribute("aria-pressed", sub === "zh" ? "true" : "false");
   document.getElementById("nineAbc").setAttribute("aria-pressed", sub === "abc" ? "true" : "false");
   document.getElementById("nineNum").setAttribute("aria-pressed", sub === "num" ? "true" : "false");
+  document.getElementById("nineHand").setAttribute("aria-pressed", sub === "hand" ? "true" : "false");
   document.getElementById("nineHint").textContent =
     sub === "abc" ? "連按揀字母，尾出數字"
     : sub === "num" ? "撳數字入字"
+    : sub === "hand" ? "寫完撳候選字"
     : "九格打中文";
   resetZh();
   enHomo = false; enHomoPage = 0;
   renderT9Pad(); renderStrip(); refresh(); syncFloat();
+  if (sub === "hand") handEnter();
   refocus();
 }
 
@@ -2845,6 +2976,7 @@ function insertPicked(e){
   lastChar = ""; enHomo = false; enLastWord = "";
   punctCycle.idx = -1;
   refresh(); renderStrip(); syncFloat();
+  handSyncExternal();
 }
 document.getElementById("zhEmojiBtn").addEventListener("click", openEmoji);
 document.getElementById("emojiCloseBtn").addEventListener("click", closeEmoji);
@@ -2871,6 +3003,7 @@ function sheetDelete(){
   lastChar = ""; homoChar = ""; enHomo = false; enLastWord = "";
   punctCycle.idx = -1;
   updateCount(); refresh(); renderStrip(); syncFloat();
+  handSyncExternal();
 }
 document.getElementById("emojiDelBtn").addEventListener("click", sheetDelete);
 document.addEventListener("keydown", function(ev){
@@ -3387,6 +3520,7 @@ function insertVoiceText(t){
     lastChar = "";
   }
   enHomo = false;
+  handSyncExternal();
   var words = s.toLowerCase().match(/[a-z']+/g);
   enLastWord = words ? words[words.length - 1] : "";
   punctCycle.idx = -1;
@@ -3618,6 +3752,531 @@ document.addEventListener("visibilitychange", function(){
   if (document.hidden && voiceWant) stopVoice("已停。撳下面個掣可以再講。");
 });
 
+/* ---------- handwriting page （手寫） ----------
+   A fourth position on the page-one switch, for writing one
+   character with a finger (or mouse) instead of tapping strokes.
+   Recognition runs entirely on this device against the stroke
+   table already embedded above: each drawn stroke is scored
+   softly against the five stroke categories in DATA (h 橫 s 豎
+   p 撇 n 點/捺 z 折) from its direction, length, bend and end
+   hook, then the whole sequence is aligned with every character's
+   stroke sequence. The alignment tolerates merged strokes （連筆）,
+   a stroke drawn in two pieces, swapped neighbours and missing
+   strokes, and breaks ties by character frequency, so the ten
+   candidates under the board are the likeliest characters first.
+   Picking one inserts it and shows association characters in the
+   same grid (writing the next character replaces them); 同音
+   swaps the grid to homophones that replace the character just
+   picked, exactly as on the stroke grid. Nothing drawn here is
+   sent anywhere. */
+var HAND_CAT = { h:0, s:1, p:2, n:3, z:4 };
+function handClamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function handResample(pts, n){
+  if (pts.length < 2) return pts.slice();
+  var lens = [0], total = 0, i;
+  for (i = 1; i < pts.length; i++){
+    total += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+    lens.push(total);
+  }
+  if (!total) return [pts[0]];
+  var out = [], step = total / (n - 1), j = 1;
+  for (i = 0; i < n; i++){
+    var d = step * i;
+    while (j < lens.length - 1 && lens[j] < d) j++;
+    var seg = lens[j] - lens[j-1] || 1, t = (d - lens[j-1]) / seg;
+    out.push({ x: pts[j-1].x + (pts[j].x - pts[j-1].x) * t,
+               y: pts[j-1].y + (pts[j].y - pts[j-1].y) * t });
+  }
+  return out;
+}
+function handAngDiff(a, b){
+  var d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+function handAngCost(angle, target, tol){
+  return handClamp((handAngDiff(angle, target) - tol) / 72, 0, 1) * 1.05;
+}
+/* soft costs [h,s,p,n,z] for one drawn stroke: pts in px, size =
+   board short side, ref = reference length for "short" (the
+   drawing's own box, floored so one small stroke is still a dot) */
+function handStrokeCosts(pts, size, ref){
+  var i, path = 0;
+  for (i = 1; i < pts.length; i++)
+    path += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+  var a = pts[0], b = pts[pts.length - 1];
+  var dx = b.x - a.x, dy = b.y - a.y;
+  var chord = Math.hypot(dx, dy);
+  var lenRel = path / ref;
+  if (path < size * 0.012 || pts.length < 2)
+    return [0.55, 0.55, 0.55, 0.02, 0.9];
+  var angle = Math.atan2(dy, dx) * 180 / Math.PI; /* 0 right, 90 down */
+  var rs = handResample(pts, 16), turn = 0, prevAng = null, signedTurn = 0;
+  for (i = 1; i < rs.length; i++){
+    var sx = rs[i].x - rs[i-1].x, sy = rs[i].y - rs[i-1].y;
+    if (Math.hypot(sx, sy) < 0.001) continue;
+    var sa = Math.atan2(sy, sx) * 180 / Math.PI;
+    if (prevAng !== null){
+      turn += handAngDiff(sa, prevAng);
+      var sd = sa - prevAng;
+      while (sd > 180) sd -= 360;
+      while (sd < -180) sd += 360;
+      signedTurn += sd;
+    }
+    prevAng = sa;
+  }
+  var dev = 0;
+  if (chord > 1){
+    for (i = 0; i < pts.length; i++){
+      var d = Math.abs((pts[i].x - a.x) * dy - (pts[i].y - a.y) * dx) / chord;
+      if (d > dev) dev = d;
+    }
+  }
+  var devRatio = chord > 1 ? dev / chord : 0;
+  var bend = handClamp(handClamp((turn - 20) / 80, 0, 1) * 0.65
+           + handClamp((devRatio - 0.10) / 0.25, 0, 1) * 0.45, 0, 1);
+  /* end hook: the last stretch heads back against the main travel
+     （斜鉤/橫鉤/臥鉤 are z, 豎鉤 is s or z, a plain 捺 has none) */
+  var hook = 0;
+  var tail = handResample(pts, 9);
+  var tdx = tail[8].x - tail[6].x, tdy = tail[8].y - tail[6].y;
+  var mdx = tail[6].x - tail[0].x, mdy = tail[6].y - tail[0].y;
+  if (Math.hypot(tdx, tdy) > path * 0.05 && Math.hypot(mdx, mdy) > 1){
+    var mainAng = Math.atan2(mdy, mdx) * 180 / Math.PI;
+    var tailAng = Math.atan2(tdy, tdx) * 180 / Math.PI;
+    hook = handClamp((handAngDiff(tailAng, mainAng) - 55) / 70, 0, 1);
+  }
+  var shortness = handClamp(1 - lenRel / 0.22, 0, 1); /* 1 = dot-like */
+  var c = [0, 0, 0, 0, 0];
+  c[0] = handAngCost(angle, -4, 20);                       /* h 橫/提 */
+  if (Math.abs(dy) < Math.abs(dx) * 0.45 && dx < 0) c[0] = Math.min(c[0], 0.30);
+  c[1] = handAngCost(angle, 90, 13);                       /* s 豎 */
+  if (Math.abs(dx) < Math.abs(dy) * 0.30 && dy < 0) c[1] = Math.min(c[1], 0.35);
+  c[2] = handAngCost(angle, 124, 24);                      /* p 撇 */
+  c[3] = handAngCost(angle, 50, 24);                       /* n 捺 (dot below) */
+  c[4] = handClamp(1.02 - bend * 0.98, 0.04, 1.02);       /* z 折 */
+  /* steep 撇 vs 豎: sideways travel plus a leftward curve is 撇 */
+  if (dy > 0 && dx < -0.16 * dy){
+    c[2] -= 0.12;
+    c[1] += handClamp((-dx / dy - 0.16) * 0.9, 0, 0.45);
+    if (signedTurn > 22) c[2] -= 0.10;
+  }
+  /* 捺 flattens out to the right as it goes */
+  if (dy > 0 && dx > 0.30 * dy && signedTurn < -18) c[3] -= 0.10;
+  /* a bent stroke is not a plain straight category, but keep the
+     dominant direction plausible (variants share s/z, h/z) */
+  if (bend > 0.35){
+    c[0] += (bend - 0.35) * 0.55;
+    c[1] += (bend - 0.35) * 0.45;
+    c[2] += (bend - 0.35) * 0.55;
+    c[3] += (bend - 0.35) * 0.45;
+  }
+  if (hook > 0){
+    c[4] -= hook * 0.30;
+    c[3] += hook * 0.28;
+    if (handAngDiff(angle, 90) < 26) c[1] -= hook * 0.18;
+  }
+  /* short strokes are dots first; a short tick may still be 橫/豎/撇,
+     and a short corner may still be 折 in a many-stroke character */
+  if (shortness > 0){
+    c[3] = Math.min(c[3], 0.04 + (1 - shortness) * (1 - shortness) * 0.75);
+    c[0] = Math.min(c[0] + shortness * 0.10, 0.42 + (1 - shortness) * 0.4);
+    c[1] = Math.min(c[1] + shortness * 0.10, 0.45 + (1 - shortness) * 0.4);
+    c[2] = Math.min(c[2] + shortness * 0.10, 0.48 + (1 - shortness) * 0.4);
+    c[4] = Math.max(c[4], 0.42 + shortness * 0.30);
+  } else if (handAngDiff(angle, 50) > 55){
+    c[3] = Math.max(c[3], 0.85); /* long and not 捺-shaped: not a dot */
+  }
+  for (i = 0; i < 5; i++) c[i] = handClamp(c[i], 0.02, 1.15);
+  return c;
+}
+var handCodeIdx = null;
+function handBuildIndex(){
+  handCodeIdx = entries.map(function(e){
+    return e.codes.map(function(code){
+      var arr = new Uint8Array(code.length);
+      for (var i = 0; i < code.length; i++) arr[i] = HAND_CAT[code[i]];
+      return arr;
+    });
+  });
+}
+var handRowA = new Float32Array(80), handRowB = new Float32Array(80),
+    handRowC = new Float32Array(80);
+/* sequence alignment with early abandon above limit (the caller
+   only needs the forty best characters, so most of the table is
+   dismissed after a few strokes and recognition stays instant) */
+function handMatchScore(costs, code, limit){
+  var m = costs.length, k = code.length, i, j;
+  var prev2 = handRowA, prev = handRowB, cur = handRowC;
+  for (j = 0; j <= k; j++) prev[j] = j * 0.38;
+  var prevRowMin = 0;
+  for (i = 1; i <= m; i++){
+    cur[0] = i * 0.75;
+    var ci = costs[i-1], rowMin = cur[0];
+    for (j = 1; j <= k; j++){
+      var best = prev[j-1] + ci[code[j-1]];              /* substitute */
+      var del = cur[j-1] + 0.38;                          /* stroke merged/missing */
+      if (del < best) best = del;
+      var ins = prev[j] + 0.75;                           /* extra drawn stroke */
+      if (ins < best) best = ins;
+      if (j >= 2){
+        var merge = prev[j-2] + Math.min(ci[code[j-2]], ci[code[j-1]]) + 0.46;
+        if (merge < best) best = merge;
+      }
+      if (i >= 2){
+        var split = prev2[j-1] + Math.min(costs[i-2][code[j-1]], ci[code[j-1]]) + 0.46;
+        if (split < best) best = split;
+        if (j >= 2){
+          var swap = prev2[j-2] + costs[i-2][code[j-1]] + ci[code[j-2]] + 0.46;
+          if (swap < best) best = swap;
+        }
+      }
+      cur[j] = best;
+      if (best < rowMin) rowMin = best;
+    }
+    /* a later row can still dip via split/swap from the row before,
+       so only abandon when neither row can recover under the limit */
+    if (rowMin > limit && prevRowMin + 0.46 > limit) return rowMin;
+    prevRowMin = rowMin;
+    var tmp = prev2; prev2 = prev; prev = cur; cur = tmp;
+  }
+  return prev[k];
+}
+function handRecognize(strokes, size){
+  if (!strokes.length) return [];
+  if (!handCodeIdx) handBuildIndex();
+  var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  strokes.forEach(function(pts){ pts.forEach(function(p){
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+  }); });
+  var ref = Math.max(maxX - minX, maxY - minY, size * 0.42);
+  var costs = strokes.map(function(pts){ return handStrokeCosts(pts, size, ref); });
+  var m = strokes.length, out = [], threshold = 1e9;
+  for (var i = 0; i < entries.length; i++){
+    var freq = 0.30 * Math.log10(i + 20);
+    var codes = handCodeIdx[i], best = 1e9;
+    for (var j = 0; j < codes.length; j++){
+      var code = codes[j], k = code.length;
+      if (k > m * 2 + 5 || k < Math.ceil(m / 2) - 1) continue;
+      var bound = k > m ? (k - m) * 0.38 : (m - k) * 0.46;
+      if (bound + freq > threshold) continue;
+      var s = handMatchScore(costs, code, threshold - freq);
+      if (s < best) best = s;
+    }
+    if (best >= 1e8) continue;
+    var score = best + freq;
+    if (score > threshold) continue;
+    out.push({ ch: entries[i].ch, score: score });
+    if (out.length >= 40){
+      out.sort(function(a, b){ return a.score - b.score; });
+      out.length = 40;
+      threshold = out[39].score;
+    }
+  }
+  out.sort(function(a, b){ return a.score - b.score; });
+  return out.slice(0, 40);
+}
+
+/* handwriting board state: strokes are kept normalised (0..1) so
+   the board can resize or rotate without losing the character */
+var handBoxEl = document.getElementById("handBox");
+var handWrapEl = document.getElementById("handCanvasWrap");
+var handCanvasEl = document.getElementById("handCanvas");
+var handPlaceholderEl = document.getElementById("handPlaceholder");
+var handStatusEl = document.getElementById("handStatus");
+var handGridEl = document.getElementById("handGrid");
+var handUndoBtn = document.getElementById("handUndoBtn");
+var handHomoBtn = document.getElementById("handHomoBtn");
+var handDelBtn = document.getElementById("handDelBtn");
+var handStrokes = [];       /* [[{x,y}...], ...] normalised */
+var handKind = "idle";      /* idle | cand | assoc | homo */
+var handList = [];          /* characters the grid offers */
+var handPage = 0;
+var handBest = 0;           /* best candidate score, for the hint */
+var handView = { w: 0, h: 0 };
+var handDrawingId = null;
+var handRecTimer = null;
+var handDrawQueued = false;
+var handCandBtns = [], handMoreBtn = null, handClearBtn = null;
+
+function handPages(){ return Math.max(1, Math.ceil(handList.length / 10)); }
+function handRenderGrid(){
+  var i, ch;
+  for (i = 0; i < 10; i++){
+    ch = handList[handPage * 10 + i] || "";
+    handCandBtns[i].textContent = ch;
+    handCandBtns[i].disabled = !ch;
+    handCandBtns[i].classList.toggle("first", i === 0 && handKind === "cand" && !!ch);
+    handCandBtns[i].setAttribute("aria-label", ch ? "揀「" + ch + "」" : "候選字（空）");
+  }
+  handMoreBtn.disabled = handPages() <= 1;
+  handClearBtn.disabled = !handStrokes.length;
+  handUndoBtn.disabled = !handStrokes.length;
+  handHomoBtn.disabled = !lastChar;
+  handHomoBtn.setAttribute("aria-pressed", handKind === "homo" ? "true" : "false");
+  var pageNote = handPages() > 1 ? " " + (handPage + 1) + "/" + handPages() + "頁" : "";
+  if (handStrokes.length && handKind !== "cand")
+    handStatusEl.textContent = "寫緊 · " + handStrokes.length + "劃";
+  else if (handKind === "cand")
+    handStatusEl.textContent = handBest > 2.3
+      ? "候選字 · 唔太似，寫清楚啲"
+      : "候選字" + pageNote + " · " + handStrokes.length + "劃";
+  else if (handKind === "assoc")
+    handStatusEl.textContent = "聯想字" + pageNote;
+  else if (handKind === "homo")
+    handStatusEl.textContent = "同音字「" + lastChar + "」" + pageNote;
+  else
+    handStatusEl.textContent = "寫一個字";
+  handPlaceholderEl.style.display = handStrokes.length ? "none" : "flex";
+  handPlaceholderEl.textContent = handKind === "assoc" || handKind === "homo"
+    ? "寫下一個字" : "喺度寫一個字";
+}
+function handShowAssoc(ch){
+  var list = (ch && assocMap[ch]) || [];
+  handKind = list.length ? "assoc" : "idle";
+  handList = list.slice();
+  handPage = 0;
+  handRenderGrid();
+}
+function handIdleOrAssoc(){
+  if (lastChar && assocMap[lastChar] && assocMap[lastChar].length)
+    handShowAssoc(lastChar);
+  else {
+    handKind = "idle"; handList = []; handPage = 0;
+    handRenderGrid();
+  }
+}
+/* text changed somewhere else (punctuation, space, emoji, kana,
+   voice, delete): the grid must not keep offering associations or
+   homophones of a character that is no longer the last one */
+function handSyncExternal(){
+  if (nineSub !== "hand" || handStrokes.length) return;
+  handIdleOrAssoc();
+}
+function handCancelRecognize(){
+  if (handRecTimer !== null){ clearTimeout(handRecTimer); handRecTimer = null; }
+}
+function handRecognizeNow(){
+  handRecTimer = null;
+  if (!handStrokes.length || !handView.w) return;
+  var px = handStrokes.map(function(pts){
+    return pts.map(function(p){
+      return { x: p.x * handView.w, y: p.y * handView.h };
+    });
+  });
+  var res = handRecognize(px, Math.min(handView.w, handView.h));
+  handList = res.map(function(r){ return r.ch; });
+  handBest = res.length ? res[0].score : 99;
+  handKind = "cand";
+  handPage = 0;
+  handRenderGrid();
+}
+function handScheduleRecognize(){
+  handCancelRecognize();
+  handRecTimer = setTimeout(handRecognizeNow, 130);
+}
+function handDraw(){
+  var w = handView.w, h = handView.h;
+  if (!w || !h) return;
+  var ctx = handCanvasEl.getContext("2d");
+  var dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  /* 田字格 guide, centred square */
+  var side = Math.min(w, h) * 0.94;
+  var x0 = (w - side) / 2, y0 = (h - side) / 2;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(125,155,195,0.38)";
+  ctx.strokeRect(x0, y0, side, side);
+  ctx.strokeStyle = "rgba(125,155,195,0.22)";
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(x0 + side / 2, y0); ctx.lineTo(x0 + side / 2, y0 + side);
+  ctx.moveTo(x0, y0 + side / 2); ctx.lineTo(x0 + side, y0 + side / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(125,155,195,0.13)";
+  ctx.beginPath();
+  ctx.moveTo(x0, y0); ctx.lineTo(x0 + side, y0 + side);
+  ctx.moveTo(x0 + side, y0); ctx.lineTo(x0, y0 + side);
+  ctx.stroke();
+  /* ink */
+  ctx.strokeStyle = "#f4f8ff";
+  ctx.fillStyle = "#f4f8ff";
+  ctx.lineWidth = handClamp(side * 0.02, 4, 9);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  handStrokes.forEach(function(pts){
+    if (pts.length === 1){
+      ctx.beginPath();
+      ctx.arc(pts[0].x * w, pts[0].y * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x * w, pts[0].y * h);
+    for (var i = 1; i < pts.length - 1; i++){
+      var mx = (pts[i].x + pts[i+1].x) / 2 * w;
+      var my = (pts[i].y + pts[i+1].y) / 2 * h;
+      ctx.quadraticCurveTo(pts[i].x * w, pts[i].y * h, mx, my);
+    }
+    var last = pts[pts.length - 1];
+    ctx.lineTo(last.x * w, last.y * h);
+    ctx.stroke();
+  });
+}
+function handQueueDraw(){
+  if (handDrawQueued) return;
+  handDrawQueued = true;
+  requestAnimationFrame(function(){
+    handDrawQueued = false;
+    handDraw();
+  });
+}
+function handSizeCanvas(){
+  var w = handWrapEl.clientWidth, h = handWrapEl.clientHeight;
+  if (!w || !h) return;
+  handView.w = w; handView.h = h;
+  var dpr = window.devicePixelRatio || 1;
+  handCanvasEl.width = Math.round(w * dpr);
+  handCanvasEl.height = Math.round(h * dpr);
+  handDraw();
+}
+function handEnter(){
+  handSizeCanvas();
+  handRenderGrid();
+  if (handStrokes.length && handKind !== "cand") handScheduleRecognize();
+}
+function handPoint(e){
+  var r = handCanvasEl.getBoundingClientRect();
+  return {
+    x: handClamp((e.clientX - r.left) / r.width, 0, 1),
+    y: handClamp((e.clientY - r.top) / r.height, 0, 1)
+  };
+}
+function handPickAt(idx){
+  var ch = handList[handPage * 10 + idx];
+  if (!ch) return;
+  handCancelRecognize();
+  if (handKind === "homo") pickHomo(ch);
+  else pickChar(ch);
+  handStrokes = [];
+  handDraw();
+  handShowAssoc(ch);
+  refocus();
+}
+function handClearStrokes(){
+  handCancelRecognize();
+  handStrokes = [];
+  handDraw();
+  handIdleOrAssoc();
+}
+(function handInit(){
+  var i, b;
+  for (i = 0; i < 12; i++){
+    b = document.createElement("button");
+    b.type = "button";
+    if (i === 5){
+      b.className = "hand-fn";
+      b.textContent = "更多›";
+      b.setAttribute("aria-label", "更多候選字（下一頁）");
+      b.addEventListener("click", function(){
+        handPage = (handPage + 1) % handPages();
+        handRenderGrid();
+        refocus();
+      });
+      handMoreBtn = b;
+    } else if (i === 11){
+      b.className = "hand-fn";
+      b.textContent = "清除";
+      b.setAttribute("aria-label", "清除重寫");
+      b.addEventListener("click", function(){
+        handClearStrokes();
+        refocus();
+      });
+      handClearBtn = b;
+    } else {
+      b.className = "hand-cand";
+      (function(idx){
+        b.addEventListener("click", function(){ handPickAt(idx); });
+      })(i < 5 ? i : i - 1);
+      handCandBtns.push(b);
+    }
+    handGridEl.appendChild(b);
+  }
+  handUndoBtn.addEventListener("click", function(){
+    if (!handStrokes.length) return;
+    handStrokes.pop();
+    handDraw();
+    if (handStrokes.length){
+      handRenderGrid();
+      handScheduleRecognize();
+    } else {
+      handCancelRecognize();
+      handIdleOrAssoc();
+    }
+    refocus();
+  });
+  handHomoBtn.addEventListener("click", function(){
+    if (handKind === "homo"){ handIdleOrAssoc(); refocus(); return; }
+    if (!lastChar) return;
+    var list = homophonesOf(lastChar);
+    if (!list.length){
+      toast("「" + lastChar + "」冇同音字。");
+      refocus();
+      return;
+    }
+    handKind = "homo";
+    handList = list;
+    handPage = 0;
+    handRenderGrid();
+    refocus();
+  });
+  bindHoldDelete(handDelBtn, function(){ deleteBeforeCaret(); });
+  handCanvasEl.addEventListener("pointerdown", function(e){
+    if (handDrawingId !== null) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    handCancelRecognize();
+    handDrawingId = e.pointerId;
+    try { handCanvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+    handStrokes.push([handPoint(e)]);
+    handPlaceholderEl.style.display = "none";
+    handQueueDraw();
+  });
+  handCanvasEl.addEventListener("pointermove", function(e){
+    if (e.pointerId !== handDrawingId) return;
+    e.preventDefault();
+    var pts = handStrokes[handStrokes.length - 1];
+    var events = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e];
+    for (var i = 0; i < events.length; i++){
+      var p = handPoint(events[i]);
+      var last = pts[pts.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) > 0.003) pts.push(p);
+    }
+    handQueueDraw();
+  });
+  function handEndStroke(e){
+    if (e.pointerId !== handDrawingId) return;
+    handDrawingId = null;
+    handDraw();
+    handRenderGrid();
+    handScheduleRecognize();
+  }
+  handCanvasEl.addEventListener("pointerup", handEndStroke);
+  handCanvasEl.addEventListener("pointercancel", handEndStroke);
+  handCanvasEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){
+      if (mode === "nine" && nineSub === "hand") handSizeCanvas();
+    }).observe(handWrapEl);
+  }
+  window.addEventListener("resize", function(){
+    if (mode === "nine" && nineSub === "hand") handSizeCanvas();
+  });
+  handRenderGrid();
+})();
+
 /* ---------- responsive placement ----------
    Narrow: the textarea lives inside the floating window (shown by 全文),
    清空 sits in that expanded view next to 下載 (複製全文 stays hidden, the
@@ -3701,6 +4360,7 @@ function zhInsert(str){
   lastChar = ""; enHomo = false; enLastWord = "";
   punctCycle.idx = -1;
   refresh(); renderStrip();
+  handSyncExternal();
 }
 Array.prototype.forEach.call(document.querySelectorAll("#zhTools [data-punct]"), function(b){
   b.addEventListener("click", function(){
@@ -3726,8 +4386,11 @@ function setMode(m){
     ? "倉頡速成：打字母，候選行有速成、倉頡同英文聯想。"
     : nineSub === "abc" ? "九格英文：連按揀字母，連按到尾出數字，Aa 轉大小寫。"
     : nineSub === "num" ? "九格數字：撳數字入字。"
+    : nineSub === "hand" ? "手寫：用手指寫一個字，撳下面候選字入字。"
     : "九格筆劃：先撳一劃，九宮格變候選字同部首。");
   refresh();
+  if (m === "cj") handCancelRecognize();
+  else if (nineSub === "hand") handEnter();
   refocus();
 }
 document.getElementById("modeNine").addEventListener("click", function(){
@@ -3743,6 +4406,14 @@ document.getElementById("nineZh").addEventListener("click", function(){
 });
 document.getElementById("nineAbc").addEventListener("click", function(){ setNineSub("abc"); });
 document.getElementById("nineNum").addEventListener("click", function(){ setNineSub("num"); });
+document.getElementById("nineHand").addEventListener("click", function(){
+  /* already on 手寫 with a half-written character: pressing the blue
+     key again clears the board, like 筆劃 returns to the basic grid */
+  if (mode === "nine" && nineSub === "hand"){
+    if (handStrokes.length) handClearStrokes();
+    refocus();
+  } else setNineSub("hand");
+});
 
 var floatCopyBtn = document.getElementById("floatCopyBtn");
 function doCopy(btn){
@@ -3849,6 +4520,7 @@ clearBtn.addEventListener("click", function(){
   resetZh(); lastChar = ""; enHomo = false;
   finalizePending(); enBuffer = ""; enLastWord = "";
   updateCount(); refresh(); renderStrip(); renderT9Pad(); renderQwerty();
+  handSyncExternal();
   toast("已清空。");
   refocus();
 });
@@ -3896,6 +4568,50 @@ document.addEventListener("keydown", function(e){
      the physical keyboard, the grid underneath stays untouched */
   if (document.querySelector("#emojiSheet.on,#kanaSheet.on,#voiceSheet.on")) return;
   if (narrowMQ.matches && document.activeElement === textEl) return;
+  if (mode === "nine" && nineSub === "hand"){
+    /* physical keyboard on the handwriting page: digits pick the
+       candidate in that position, Backspace undoes a stroke first */
+    var hk = e.key;
+    if (hk === "Backspace"){
+      e.preventDefault();
+      if (handStrokes.length) handUndoBtn.click();
+      else deleteBeforeCaret();
+      return;
+    }
+    if (hk === "Escape"){
+      if (handStrokes.length){ e.preventDefault(); handClearStrokes(); }
+      return;
+    }
+    if (hk === "Enter" || hk === " "){
+      e.preventDefault();
+      if (handList.length) handPickAt(0);
+      else { insertText(hk === "Enter" ? "\n" : " "); lastChar = ""; handSyncExternal(); }
+      return;
+    }
+    if (hk === "PageDown" || hk === "="){
+      e.preventDefault();
+      handPage = (handPage + 1) % handPages(); handRenderGrid();
+      return;
+    }
+    if (hk === "PageUp" || hk === "-"){
+      e.preventDefault();
+      handPage = (handPage - 1 + handPages()) % handPages(); handRenderGrid();
+      return;
+    }
+    if (/^[0-9]$/.test(hk) && handList.length){
+      e.preventDefault();
+      handPickAt(hk === "0" ? 9 : Number(hk) - 1);
+      return;
+    }
+    if (PUNCT_MAP[hk]){ e.preventDefault(); punctCycle.idx = -1; insertPunct(PUNCT_MAP[hk]); return; }
+    if (hk.length === 1 && document.activeElement !== textEl){
+      e.preventDefault();
+      insertText(hk);
+      lastChar = ""; enHomo = false; enLastWord = "";
+      handSyncExternal();
+    }
+    return;
+  }
   if (mode === "cj" || nineSub !== "zh"){
     /* 倉頡速成 page and the English/number nine-grid: letters go to
        the buffer (with their physical-keyboard case), digits multi-tap
