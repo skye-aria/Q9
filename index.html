@@ -6,21 +6,37 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>九宮格輸入法｜筆劃・倉頡速成・注音</title>
-<meta name="description" content="九宮格輸入法：上方一列六個不同顏色的模式鍵——九格、倉/速、注、手寫、日、語音，每一種模式都是自己一頁。九格筆劃先按一劃，九宮格變成候選字和部首，再按部首縮小範圍選字，選完有聯想字和同音字；倉頡速成有速成、倉頡全碼、英文聯想中文詞；注音九宮格連按選擇注音符號，按聲調鍵選擇聲調，候選列選字；手寫用手指寫字；日文有平假名、片假名和羅馬字速音；語音說話輸入。另有英文、數字九宮格和 emoji。免安裝，開啟網頁就能使用，版面為螢幕較短的手機縮短。小黑黑工具箱 SiuHakHak-Toolbox，v1.2.1。" />
+<meta name="description" content="九宮格輸入法：上方一列六個不同顏色的模式鍵——九格、倉/速、注、手寫、日、語音，每一種模式都是自己一頁。九格筆劃先按一劃，九宮格變成候選字和部首，再按部首縮小範圍選字，選完有聯想字和同音字；倉頡速成有速成、倉頡全碼、英文聯想中文詞；注音九宮格連按選擇注音符號，按聲調鍵選擇聲調，候選列選字；手寫用手指寫字；日文有平假名、片假名和羅馬字速音；語音說話輸入。另有英文、數字九宮格和 emoji。免安裝，開啟網頁就能使用，版面為螢幕較短的手機縮短。小黑黑工具箱 SiuHakHak-Toolbox，v1.2.3。" />
 <style>
   /* always the dark layout, on every device — do not follow the
      system light/dark setting (a laptop in light mode showed white) */
   :root{
-    --bg:#14181e; --panel:#1e242e; --panel2:#252d39; --ink:#eef3f9; --muted:#a7b4c4;
-    --line:#333f4f; --accent:#4da3e8; --accent-ink:#0b1522; --accent-soft:#21364d;
-    --key:#262f3c; --key-line:#3a4758; --danger:#ff8a7a; --ok:#6fd598;
-    --purple:#7c3aed; --purple-line:#6d28d9; --purple-active:#6d28d9;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
+    /* SiuHakHak-Toolbox palette, per the toolbox style guide
+       (workspace/your_files/xiaohei-toolbox/風格指南.md): the
+       homepage's red-purple eclipse look — deep red-purple
+       gradient background (not plain deep purple), translucent
+       frosted panels, pink edges with a soft glow, white text.
+       Tools take the colours only, no 3D background, so the
+       keyboard stays calm and readable. Surfaces lean red
+       (red channel above blue, like the homepage card stops
+       rgba(62,22,56) / rgba(46,14,36) and its #57182c sky).
+       The six mode pills keep their own colours so each mode
+       is still found at a glance. */
+    --bg:#1c0716; --panel:rgba(46,14,36,.62); --panel2:#421a34; --ink:#fff5f8; --muted:#d8aebd;
+    --line:rgba(255,158,192,.42); --accent:#ff7aa8; --accent-ink:#3d0a20; --accent-soft:#57182c;
+    --key:#3a142e; --key-line:#6b2d4f; --danger:#ff8a7a; --ok:#7be0b8;
+    --purple:#e94f87; --purple-line:#ff7aa8; --purple-active:#d63d76;
+    --shadow:0 10px 30px rgba(5,0,8,.5), inset 0 1px 0 rgba(255,255,255,.08), 0 0 24px rgba(255,79,135,.10);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html{color-scheme:dark; -webkit-text-size-adjust:100%; touch-action:manipulation;}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
+    margin:0; color:var(--ink); background-color:var(--bg);
+    /* homepage sky, colours only: pink-red glow over a deep
+       red-purple gradient (#2a0f22 -> #57182c -> #1c0716) */
+    background:
+      radial-gradient(900px 560px at 50% 12%, rgba(185,46,99,.42) 0%, transparent 62%),
+      linear-gradient(180deg,#160818 0%,#2a0f22 38%,#57182c 78%,#1c0716 100%);
     font-family:"Microsoft JhengHei","PingFang HK","Noto Sans TC",system-ui,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
@@ -43,7 +59,8 @@
   .btn.danger-armed{background:var(--danger); border-color:var(--danger); color:#fff;}
 
   .layout{display:grid; grid-template-columns:1fr 430px; gap:14px; align-items:start;}
-  .panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:14px;}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:14px;
+    backdrop-filter:blur(12px) saturate(1.15); -webkit-backdrop-filter:blur(12px) saturate(1.15);}
   textarea{
     width:100%; min-height:430px; resize:vertical; border:1px solid var(--line); border-radius:12px;
     background:var(--panel2); color:var(--ink); padding:16px; font:inherit; font-size:23px; line-height:1.65;
@@ -65,7 +82,7 @@
   #strokes .none{font-size:16px; letter-spacing:0; color:var(--muted); font-weight:400;}
   .mini{border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:8px; padding:7px 12px; min-height:38px; font-weight:700;}
   .mini:disabled{opacity:.45; cursor:default;}
-  /* 回筆劃 exit in the merged header line: same blue as the 筆劃
+  /* 回筆劃 exit in the merged header line: same pink as the 筆劃
      segment key, so the way back to the basic nine-grid is obvious
      without adding a row */
   .mini.exit{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
@@ -125,13 +142,13 @@
   .key.center{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 3px 0 rgba(0,0,0,.25);}
   .key.center .num{color:var(--accent-ink); opacity:.85;}
   .key.center .name{color:var(--accent-ink); opacity:.9;}
-  .key.center.on{background:#eda9e4; border-color:#eda9e4;}
+  .key.center.on{background:#ffb9d2; border-color:#ffb9d2;}
   /* 同音 key (bottom-left, right after picking a character): purple so
      it stands out from the paging keys around it */
   .key.homo{background:var(--purple); border-color:var(--purple-line); color:#ffffff; box-shadow:0 3px 0 rgba(0,0,0,.25);}
   .key.homo:active{background:var(--purple-active);}
-  .keypad.select .key.group{border-color:#eda9e4;}
-  .keypad.select .key .rep{color:#eda9e4;}
+  .keypad.select .key.group{border-color:#ffb9d2;}
+  .keypad.select .key .rep{color:#ffb9d2;}
 
   /* input panel is a flex column so each page can reorder its parts.
      Page one is the nine-grid itself, switched between 筆劃 (stroke /
@@ -168,7 +185,7 @@
     box-shadow:0 3px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35);
   }
   #modeNine{--mc:#4da3e8; --mc-ink:#0b1522; --mc-soft:#1d324a; --mc-text:#9fd0ff;}
-  #modeCj{--mc:#eda9e4; --mc-ink:#33102a; --mc-soft:#3d2438; --mc-text:#f6c6ec;}
+  #modeCj{--mc:#ffb9d2; --mc-ink:#33102a; --mc-soft:#3d2438; --mc-text:#f6c6ec;}
   #modeZy{--mc:#2fd4a7; --mc-ink:#06231b; --mc-soft:#173b33; --mc-text:#8fe8cd;}
   #nineHand{--mc:#a78bfa; --mc-ink:#1e1040; --mc-soft:#2e2450; --mc-text:#cbbcff;}
   #modeKana{--mc:#ffb020; --mc-ink:#332000; --mc-soft:#3d2f14; --mc-text:#ffd27a;}
@@ -249,7 +266,7 @@
   .zh-key.space{flex:1.9; font-size:17px;}
   .zh-key.enter{flex:1.6; font-size:17px;}
 
-  /* The 倉頡速成 page keeps its own dark panel, grey keys and pink
+  /* The 倉頡速成 page keeps its own deep-purple panel, purple keys and pink
      Chinese candidates. The English / number nine-grid instead uses
      the 筆劃 page's palette (the panel / key / accent tokens above),
      so switching 筆劃／英文／數字 on page one never changes the
@@ -258,7 +275,7 @@
      associations) and above the 倉頡速成 QWERTY keyboard; the stroke
      keypad and Chinese bottom row go away on the second page, so
      that page is just strip + keyboard and stays short. */
-  .panel-input.alnum{background:#171a1f; border-color:#2a2f37; color:#eef1f5;}
+  .panel-input.alnum{background:rgba(38,13,32,.72); border-color:#5c2745; color:#fff5f8;}
   .panel-input.alnum .composing,
   .panel-input.alnum .candhead,
   .panel-input.alnum #pickbanner,
@@ -270,29 +287,29 @@
   .panel-input.zhuyin #candStrip,
   .panel-input.nine-abc #candStrip{
     display:flex; align-items:stretch; height:52px; overflow:hidden;
-    background:#0f1115; border:1px solid #2a2f37; border-radius:10px;
+    background:#1c0716; border:1px solid #5c2745; border-radius:10px;
     user-select:none; -webkit-user-select:none;
   }
   .strip-item{
     flex:1 1 0; min-width:0; background:transparent; border:0;
-    border-right:1px solid #2c313a; color:#d7dce4; font-size:19px;
+    border-right:1px solid #5c2745; color:#f3dbe6; font-size:19px;
     padding:2px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .strip-item:last-child{border-right:0;}
-  .strip-item:active{background:#2a303a;}
+  .strip-item:active{background:#47152e;}
   .strip-exact{flex:1.6 1 0; color:#ffffff; font-weight:800; font-size:21px;}
-  .strip-exact .pending{text-decoration:underline; text-decoration-color:#eda9e4; text-underline-offset:4px;}
-  .strip-zh{flex:.85 1 0; color:#eda9e4; font-size:27px; font-weight:700;}
+  .strip-exact .pending{text-decoration:underline; text-decoration-color:#ffb9d2; text-underline-offset:4px;}
+  .strip-zh{flex:.85 1 0; color:#ffb9d2; font-size:27px; font-weight:700;}
   .strip-word{font-size:16px;}
-  .strip-homo{color:#eda9e4; font-weight:800; font-size:18px;}
-  .strip-zhword{flex:1.15 1 0; color:#eda9e4; font-size:23px; font-weight:800;}
+  .strip-homo{color:#ffb9d2; font-weight:800; font-size:18px;}
+  .strip-zhword{flex:1.15 1 0; color:#ffb9d2; font-size:23px; font-weight:800;}
   .strip-emoji{flex:.7 1 0; font-size:25px;}
   .strip-emoji-open{flex:0 0 52px; font-size:24px;}
   /* English nine-grid candidate strip in the 筆劃 palette: the same
      panel2 / key-line surface as the stroke candidates, accent-soft
      on press. The pink Chinese candidates stay pink, matching the
      stroke page's select-mode highlight; the 倉頡速成 strip keeps
-     its grey surface. */
+     its deep-purple surface. */
   .panel-input.nine-abc #candStrip{
     background:var(--panel2); border-color:var(--key-line); border-radius:12px;
   }
@@ -301,7 +318,7 @@
   .panel-input.nine-abc .strip-exact{color:var(--ink);}
   .panel-input.nine-abc .strip-zh,
   .panel-input.nine-abc .strip-zhword,
-  .panel-input.nine-abc .strip-homo{color:#eda9e4;}
+  .panel-input.nine-abc .strip-homo{color:#ffb9d2;}
   .panel-input.nine-abc .strip-label,
   .panel-input.nine-abc .strip-hint{border-right-color:var(--key-line); color:var(--muted);}
   /* bottom row carries emoji / 英文 / 數字 / punctuation / space /
@@ -389,26 +406,26 @@
   #emojiBackdrop{position:absolute; inset:0; background:rgba(0,0,0,.45);}
   #emojiPanel,#kanaPanel,#voicePanel{
     position:absolute; left:0; right:0; bottom:0; margin:0 auto; max-width:640px;
-    background:#1b1f26; border:1px solid #2a2f37; border-bottom:0;
+    background:rgba(46,14,36,.92); border:1px solid #5c2745; border-bottom:0;
     border-radius:16px 16px 0 0; box-shadow:0 -12px 32px rgba(0,0,0,.45);
     padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    color:#eef1f5;
+    color:#fff5f8;
   }
   #emojiHead,#kanaHead,#voiceHead{display:flex; align-items:center; gap:8px;}
   #emojiHead .title,#kanaHead .title,#voiceHead .title{font-weight:800; font-size:16px; flex:1;}
   .emoji-btn{
-    border:1px solid #454c57; background:#30363f; color:#f2f5f9; border-radius:9px;
+    border:1px solid #7a3a5c; background:#421a34; color:#fff5f8; border-radius:9px;
     min-height:40px; padding:6px 14px; font-weight:800; font-size:15px;
   }
-  .emoji-btn:active{background:#3d434c;}
+  .emoji-btn:active{background:#571f42;}
   #emojiTabs,#kanaTabs{display:flex; gap:6px; margin-top:10px; overflow-x:auto; padding-bottom:2px;
     scrollbar-width:none;}
   #emojiTabs::-webkit-scrollbar,#kanaTabs::-webkit-scrollbar{display:none;}
   .emoji-tab{
-    flex:0 0 auto; border:1px solid #2a2f37; background:#23272f; color:#c3ccd8;
+    flex:0 0 auto; border:1px solid #5c2745; background:#3a142e; color:#e8c3d4;
     border-radius:999px; min-height:36px; padding:5px 14px; font-weight:700; font-size:15px;
   }
-  .emoji-tab[aria-pressed="true"]{background:#2f6fb2; border-color:#2f6fb2; color:#fff;}
+  .emoji-tab[aria-pressed="true"]{background:#e94f87; border-color:#e94f87; color:#fff;}
   #emojiGrid{
     display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:2px;
     margin-top:8px; max-height:42dvh; overflow-y:auto; overscroll-behavior:contain;
@@ -417,7 +434,7 @@
     border:0; background:transparent; border-radius:10px; min-height:50px;
     font-size:29px; line-height:1; padding:4px 0;
   }
-  .emoji-cell:active{background:#2a303a;}
+  .emoji-cell:active{background:#47152e;}
   /* kana picker: gojuon rows in five vowel columns, romaji under
      each kana so it can be found without knowing Japanese */
   #kanaGrid{
@@ -425,17 +442,17 @@
     margin-top:8px; max-height:52dvh; overflow-y:auto; overscroll-behavior:contain;
     padding-bottom:2px;
   }
-  .kana-sec{grid-column:1/-1; color:#8b95a5; font-weight:800; font-size:13px;
+  .kana-sec{grid-column:1/-1; color:#c99bb0; font-weight:800; font-size:13px;
     margin-top:6px;}
   .kana-cell{
-    border:1px solid #2a2f37; background:#23272f; color:#f2f5f9; border-radius:10px;
+    border:1px solid #5c2745; background:#3a142e; color:#fff5f8; border-radius:10px;
     min-height:54px; padding:4px 0 3px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   }
-  .kana-cell:active{background:#2f6fb2; border-color:#2f6fb2;}
+  .kana-cell:active{background:#e94f87; border-color:#e94f87;}
   .kana-cell .g{font-size:27px; line-height:1.15; font-weight:700;}
-  .kana-cell .r{font-size:11px; line-height:1.2; color:#8b95a5; font-weight:700;}
-  .kana-cell:active .r{color:#dbeafe;}
+  .kana-cell .r{font-size:11px; line-height:1.2; color:#c99bb0; font-weight:700;}
+  .kana-cell:active .r{color:#ffe3ee;}
   .kana-gap{min-height:54px;}
   /* romaji 速音 inside the kana sheet: type romaji on its own QWERTY
      keys and watch the kana build up, then 輸入. It lives in the
@@ -446,24 +463,24 @@
   #romajiBox{margin-top:8px;}
   #romajiBox[hidden]{display:none;}
   #romajiDisplay{
-    min-height:54px; background:#0f1115; border:1px solid #2a2f37;
+    min-height:54px; background:#1c0716; border:1px solid #5c2745;
     border-radius:10px; padding:8px 12px; font-size:27px; line-height:1.35;
-    font-weight:700; color:#f2f5f9; word-break:break-all;
+    font-weight:700; color:#fff5f8; word-break:break-all;
   }
   #romajiDisplay .pending{
-    color:#eda9e4; text-decoration:underline; text-underline-offset:4px;
+    color:#ffb9d2; text-decoration:underline; text-underline-offset:4px;
     font-size:22px;
   }
   #romajiDisplay.empty{
-    color:#8b95a5; font-size:15px; font-weight:700;
+    color:#c99bb0; font-size:15px; font-weight:700;
     display:flex; align-items:center;
   }
   #romajiBar{display:flex; align-items:center; gap:8px; margin-top:8px;}
-  .romaji-seg{flex:none; background:#23272f; border-color:#2a2f37;}
-  .romaji-seg button{padding:5px 13px; min-height:34px; font-size:14px; color:#c3ccd8;}
-  .romaji-seg button[aria-pressed="true"]{background:#2f6fb2; color:#ffffff;}
+  .romaji-seg{flex:none; background:#3a142e; border-color:#5c2745;}
+  .romaji-seg button{padding:5px 13px; min-height:34px; font-size:14px; color:#e8c3d4;}
+  .romaji-seg button[aria-pressed="true"]{background:#e94f87; color:#ffffff;}
   #romajiHint{
-    flex:1; min-width:0; color:#8b95a5; font-size:13px; font-weight:700;
+    flex:1; min-width:0; color:#c99bb0; font-size:13px; font-weight:700;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right;
   }
   #romajiKeys{margin-top:8px; display:flex; flex-direction:column; gap:5px;
@@ -471,27 +488,27 @@
   .romaji-row{display:flex; gap:5px;}
   .romaji-key{
     flex:1 1 0; min-width:0; min-height:48px; overflow:hidden; white-space:nowrap;
-    border-radius:8px; border:1px solid #454c57; background:#454b54; color:#f2f5f9;
-    box-shadow:0 3px 0 #101216; padding:2px 1px; font-size:20px; font-weight:600;
+    border-radius:8px; border:1px solid #7a3a5c; background:#52203f; color:#fff5f8;
+    box-shadow:0 3px 0 #17060f; padding:2px 1px; font-size:20px; font-weight:600;
   }
-  .romaji-key:active{transform:translateY(2px); box-shadow:0 1px 0 #101216; background:#565e69;}
-  .romaji-key.fn{background:#30363f; font-size:16px; font-weight:800;}
-  .romaji-key.fn:active{background:#3d434c;}
+  .romaji-key:active{transform:translateY(2px); box-shadow:0 1px 0 #17060f; background:#65284c;}
+  .romaji-key.fn{background:#421a34; font-size:16px; font-weight:800;}
+  .romaji-key.fn:active{background:#571f42;}
   .romaji-key.commit{
-    background:#2f6fb2; border-color:#2f6fb2; color:#ffffff;
+    background:#e94f87; border-color:#e94f87; color:#ffffff;
     font-size:19px; font-weight:800;
   }
-  .romaji-key.commit:active{background:#3a7fc4;}
+  .romaji-key.commit:active{background:#d63d76;}
   /* voice sheet: language tabs （粵語 default), one big mic button,
      status line and a live preview of what was heard */
   #voiceLangs{display:flex; gap:6px; margin-top:10px;}
   .voice-lang{flex:1; min-height:44px; font-size:16px;}
   #voiceMicBtn{
     width:100%; margin-top:12px; min-height:64px; border-radius:14px;
-    border:1px solid #2f6fb2; background:#2f6fb2; color:#ffffff;
+    border:1px solid #e94f87; background:#e94f87; color:#ffffff;
     font-size:21px; font-weight:800; padding:10px 12px;
   }
-  #voiceMicBtn:active{background:#3a7fc4;}
+  #voiceMicBtn:active{background:#d63d76;}
   #voiceMicBtn.listening{
     background:#b42318; border-color:#b42318;
     animation:voicePulse 1.2s ease-in-out infinite;
@@ -499,20 +516,20 @@
   #voiceMicBtn:disabled{opacity:.55; cursor:default; animation:none;}
   @keyframes voicePulse{50%{box-shadow:0 0 0 9px rgba(180,35,24,.28);}}
   @media (prefers-reduced-motion:reduce){ #voiceMicBtn.listening{animation:none;} }
-  #voiceStatus{margin-top:10px; color:#c3ccd8; font-size:15px; line-height:1.6; min-height:24px;}
+  #voiceStatus{margin-top:10px; color:#e8c3d4; font-size:15px; line-height:1.6; min-height:24px;}
   #voicePreview{
-    margin-top:8px; min-height:52px; background:#0f1115;
-    border:1px solid #2a2f37; border-radius:10px; padding:10px 12px;
-    font-size:20px; line-height:1.5; color:#aeb9c8; word-break:break-all;
+    margin-top:8px; min-height:52px; background:#1c0716;
+    border:1px solid #5c2745; border-radius:10px; padding:10px 12px;
+    font-size:20px; line-height:1.5; color:#d8aebd; word-break:break-all;
   }
   .strip-label{
     flex:0 0 auto; display:flex; align-items:center; padding:0 7px;
-    color:#8b95a5; font-size:15px; font-weight:700; border-right:1px solid #2c313a;
+    color:#c99bb0; font-size:15px; font-weight:700; border-right:1px solid #5c2745;
     white-space:nowrap;
   }
   .strip-hint{
     flex:1; display:flex; align-items:center; justify-content:center;
-    color:#8b95a5; font-size:15px; padding:0 8px; text-align:center;
+    color:#c99bb0; font-size:15px; padding:0 8px; text-align:center;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   /* English / number nine-grid on page one: large type for elderly
@@ -526,7 +543,7 @@
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;
     margin-top:6px; user-select:none; -webkit-user-select:none;
   }
-  /* same key surface as the 筆劃 nine-grid (.key): dark blue-grey
+  /* same key surface as the 筆劃 nine-grid (.key): deep-purple
      key, key-line edge and shadow, accent-soft on press */
   .t9-key{
     position:relative;
@@ -538,16 +555,16 @@
   .t9-key:active{transform:translateY(2px); box-shadow:0 1px 0 var(--key-line); background:var(--accent-soft);}
   /* pending multi-tap key: pink edge and pink letter, the stroke
      page's select-mode highlight (.keypad.select) */
-  .t9-key.pending{border-color:#eda9e4; background:var(--accent-soft);}
+  .t9-key.pending{border-color:#ffb9d2; background:var(--accent-soft);}
   .t9-digit{font-size:38px; font-weight:600; line-height:1;}
   .t9-letters.big{font-size:36px; font-weight:600; letter-spacing:3px; color:var(--ink); line-height:1; white-space:nowrap;}
   .t9-num{
     position:absolute; top:5px; right:9px; font-size:16px; font-weight:800;
     line-height:1; color:var(--muted);
   }
-  .t9-num.on{color:#eda9e4; text-decoration:underline; text-underline-offset:3px;}
+  .t9-num.on{color:#ffb9d2; text-decoration:underline; text-underline-offset:3px;}
   .t9-space{font-size:30px; font-weight:700; letter-spacing:4px; color:var(--ink); line-height:1; white-space:nowrap;}
-  .t9-letters .on{color:#eda9e4; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
+  .t9-letters .on{color:#ffb9d2; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
   .t9-key.fn-key{flex-direction:column; gap:1px;}
   .t9-key .fn-glyph{font-size:25px; line-height:1.1;}
   .t9-key .fn-name{font-size:13px; color:var(--muted); font-weight:700; white-space:nowrap;}
@@ -560,7 +577,7 @@
     box-shadow:0 3px 0 rgba(0,0,0,.25);
   }
   .t9-key.case-key .fn-name{color:var(--accent-ink); opacity:.9;}
-  .t9-key[aria-pressed="true"]{background:#eda9e4; border-color:#eda9e4; color:var(--accent-ink);}
+  .t9-key[aria-pressed="true"]{background:#ffb9d2; border-color:#ffb9d2; color:var(--accent-ink);}
   .t9-key[aria-pressed="true"] .fn-name{color:var(--accent-ink); opacity:.9;}
   .case-main{font-size:26px; font-weight:800; line-height:1.1; white-space:nowrap;}
 
@@ -596,10 +613,10 @@
   .strip-zy{font-size:21px; letter-spacing:1px;}
   .zy-symbols{font-size:26px; font-weight:600; letter-spacing:1px; line-height:1.15; white-space:nowrap;}
   .zy-symbols.small{font-size:21px; letter-spacing:0;}
-  .zy-symbols .on{color:#eda9e4; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
+  .zy-symbols .on{color:#ffb9d2; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
   .t9-key.zy-tone{flex-direction:column; gap:1px;}
   .zy-tones{font-size:27px; font-weight:700; letter-spacing:3px; line-height:1.55; padding-top:4px; white-space:nowrap;}
-  .zy-tones .on{color:#eda9e4; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
+  .zy-tones .on{color:#ffb9d2; font-weight:900; text-decoration:underline; text-underline-offset:3px;}
 
   /* toolbox credit + version, one slim line at the very bottom */
   .appfoot{
@@ -622,23 +639,24 @@
   .q-row.indent{padding:0 4.5%;}
   .q-key{
     flex:1 1 0; min-width:0; min-height:46px; overflow:hidden; white-space:nowrap;
-    border-radius:7px; border:1px solid #454c57; background:#454b54; color:#f2f5f9;
-    box-shadow:0 3px 0 #101216; padding:2px 1px;
+    border-radius:7px; border:1px solid #7a3a5c; background:#52203f; color:#fff5f8;
+    box-shadow:0 3px 0 #17060f; padding:2px 1px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   }
-  .q-key:active{transform:translateY(2px); box-shadow:0 1px 0 #101216; background:#565e69;}
-  .q-rad{font-size:16px; line-height:1.15; color:#e8edf3;}
-  .q-letter{font-size:19px; line-height:1.15; color:#c9d2de;}
+  .q-key:active{transform:translateY(2px); box-shadow:0 1px 0 #17060f; background:#65284c;}
+  .q-rad{font-size:16px; line-height:1.15; color:#ffe9f2;}
+  .q-letter{font-size:19px; line-height:1.15; color:#f0c9da;}
   .q-num{font-size:20px; line-height:1.15;}
   .q-sym{font-size:19px; line-height:1.15;}
-  .q-fn{background:#30363f; font-size:16px; font-weight:700;}
-  .q-fn:active{background:#3d434c;}
-  .q-fn[aria-pressed="true"]{background:#2f6fb2; border-color:#2f6fb2; color:#ffffff;}
-  .q-enter{background:#245a8f; border-color:#245a8f; color:#ffffff; font-size:22px;}
-  .q-enter:active{background:#2f6fb2;}
-  .q-space-label{font-size:15px; font-weight:700; color:#c9d2de;}
+  .q-fn{background:#421a34; font-size:16px; font-weight:700;}
+  .q-fn:active{background:#571f42;}
+  .q-fn[aria-pressed="true"]{background:#e94f87; border-color:#e94f87; color:#ffffff;}
+  .q-enter{background:#c93a72; border-color:#c93a72; color:#ffffff; font-size:22px;}
+  .q-enter:active{background:#e94f87;}
+  .q-space-label{font-size:15px; font-weight:700; color:#f0c9da;}
 
-  details.help{margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:4px 18px;}
+  details.help{margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:16px;
+      backdrop-filter:blur(12px) saturate(1.15); -webkit-backdrop-filter:blur(12px) saturate(1.15); padding:4px 18px;}
   details.help summary{cursor:pointer; font-weight:800; padding:14px 0; font-size:17px; min-height:44px;}
   .help-body{padding-bottom:16px; line-height:1.85; font-size:16px;}
   .help-body ol,.help-body ul{margin:6px 0 12px; padding-left:24px;}
@@ -682,8 +700,9 @@
     #floatWin{
       display:block; position:fixed; z-index:60;
       top:calc(8px + env(safe-area-inset-top,0px)); left:10px; right:10px;
-      background:var(--panel); border:1px solid var(--accent); border-radius:14px;
-      box-shadow:0 12px 32px rgba(0,0,0,.35); padding:7px 10px 9px;
+      background:rgba(46,14,36,.85); border:1px solid var(--accent); border-radius:14px;
+      backdrop-filter:blur(12px) saturate(1.15); -webkit-backdrop-filter:blur(12px) saturate(1.15);
+      box-shadow:0 12px 32px rgba(0,0,0,.35), 0 0 24px rgba(255,79,135,.12); padding:7px 10px 9px;
     }
     #floatHead{display:flex; align-items:center; gap:6px; touch-action:none; cursor:grab;}
     #floatHead:active{cursor:grabbing;}
@@ -751,7 +770,8 @@
       position:fixed; z-index:70; overflow-y:auto;
       top:calc(8px + env(safe-area-inset-top,0px)); left:10px; right:10px;
       bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-      background:var(--panel); border:1px solid var(--line); border-radius:16px;
+      background:rgba(46,14,36,.92); border:1px solid var(--line); border-radius:16px;
+      backdrop-filter:blur(12px) saturate(1.15); -webkit-backdrop-filter:blur(12px) saturate(1.15);
       padding:14px 18px 18px; box-shadow:var(--shadow);
     }
     .help-close{display:block; margin-left:auto; min-height:40px; padding:6px 14px;}
@@ -803,7 +823,7 @@
       margin-top:6px; gap:5px;
     }
     .q-row{flex:1; min-height:0;}
-    .q-key{min-height:0; border-radius:7px; box-shadow:0 2px 0 #101216;}
+    .q-key{min-height:0; border-radius:7px; box-shadow:0 2px 0 #17060f;}
     .q-rad{font-size:min(16px,2.4svh);}
     .q-letter{font-size:min(19px,2.8svh);}
     .q-num{font-size:min(20px,3svh);}
@@ -1312,7 +1332,7 @@
     .panel-input.alnum{justify-content:flex-start;}
     .panel-input.alnum #qwerty{flex:none; height:332px; margin-top:7px; gap:5px;}
     .q-row{flex:1; min-height:0;}
-    .q-key{min-height:0; box-shadow:0 2px 0 #101216;}
+    .q-key{min-height:0; box-shadow:0 2px 0 #17060f;}
     .q-rad{font-size:16px;}
     .q-letter{font-size:19px;}
     .q-num{font-size:20px;}
@@ -1328,7 +1348,8 @@
       position:fixed; z-index:70; overflow-y:auto;
       top:12px; bottom:12px; left:50%; transform:translateX(-50%);
       width:860px; max-width:calc(100% - 28px);
-      background:var(--panel); border:1px solid var(--line); border-radius:16px;
+      background:rgba(46,14,36,.92); border:1px solid var(--line); border-radius:16px;
+      backdrop-filter:blur(12px) saturate(1.15); -webkit-backdrop-filter:blur(12px) saturate(1.15);
       padding:16px 20px 18px; box-shadow:var(--shadow);
     }
     .help-close{display:block; margin-left:auto; min-height:38px; padding:6px 14px;}
@@ -1485,7 +1506,7 @@
         <li><strong>先按一劃</strong>：九個鍵各代表一種筆劃或部件特徵：<kbd>7</kbd> 一（橫）、<kbd>8</kbd> 丨（豎）、<kbd>9</kbd> 丿（撇）、<kbd>4</kbd> 丶（點／捺）、<kbd>5</kbd> 乙（折）、<kbd>6</kbd> 口、<kbd>1</kbd> 十、<kbd>2</kbd> 乂、<kbd>3</kbd> 冂。部件鍵（口、十、乂、冂）按一下代表該部件的幾劃，例如口字旁的字，先按 <kbd>6</kbd> 口就快很多。可以用滑鼠按，也可以用鍵盤數字鍵。</li>
         <li>按完一劃，<strong>九宮格鍵馬上變成候選字和部首</strong>：每個鍵左上大字是該組最常用的字，右下是<strong>部首</strong>（手機版只顯示大字和部首，版面乾淨一些；電腦版左下還有同組其他字）。<strong>按部首鍵就縮小範圍</strong>，九格變成該部首的字表，再按想要的字就會輸入。部首組太多的話，按 <kbd>＊</kbd>「下一組」翻組，常用字和常用部首會排在第一頁（例如按「口」，第一頁就看得到「中」那個鍵）。</li>
         <li>如果大字正是想要的字，按最底列中間<strong>「選字」</strong>，再按那個鍵就直接輸入大字；再按「縮小」就回到按部首縮小範圍。九宮格上方一列會顯示目前輸入到哪裡（例如「筆劃 口 › 田部 候選字 1/4頁」），右邊「逐劃／部首」鍵可以切換輸入方式。</li>
-        <li>選完一個字，<strong>九宮格馬上變成聯想字</strong>（接著最常用的字），按它就可以，按最底列中間「下一頁」還有更多（例如選「台」，第一個聯想就是「灣」）；想輸入下一個字，按上方模式列藍色<strong>「九格」鍵再按一次</strong>，或右邊藍色<strong>「回筆劃」</strong>鍵，就馬上回到基本九格；在部首組或字表時按藍色「九格」也一樣馬上回基本九格。按 ⌫ 只是退一步，還會保留聯想字。選錯字或字打不出來，可以先選一個<strong>同音字</strong>暫時代替，再按最底列左邊紫色<strong>「同音」</strong>鍵，九宮格馬上變成該字的同音字（同粵音、同聲調，常用的排前面），按想要的那個就<strong>馬上換掉</strong>剛選的字，不用刪掉重打；按「下一頁」看更多同音字，按左邊「‹ 聯想」或 ⌫ 就回到聯想字。不知道字是什麼部首？按上方「<strong>逐劃</strong>」可以照筆順一劃一劃打下去，再按「部首」就回到部首分組。</li>
+        <li>選完一個字，<strong>九宮格馬上變成聯想字</strong>（接著最常用的字），按它就可以，按最底列中間「下一頁」還有更多（例如選「台」，第一個聯想就是「灣」）；想輸入下一個字，按上方模式列藍色<strong>「九格」鍵再按一次</strong>，或右邊粉紅色<strong>「回筆劃」</strong>鍵，就馬上回到基本九格；在部首組或字表時按藍色「九格」也一樣馬上回基本九格。按 ⌫ 只是退一步，還會保留聯想字。選錯字或字打不出來，可以先選一個<strong>同音字</strong>暫時代替，再按最底列左邊紫色<strong>「同音」</strong>鍵，九宮格馬上變成該字的同音字（同粵音、同聲調，常用的排前面），按想要的那個就<strong>馬上換掉</strong>剛選的字，不用刪掉重打；按「下一頁」看更多同音字，按左邊「‹ 聯想」或 ⌫ 就回到聯想字。不知道字是什麼部首？按上方「<strong>逐劃</strong>」可以照筆順一劃一劃打下去，再按「部首」就回到部首分組。</li>
         <li>輸入完成後按<strong>「複製」</strong>（電腦版「複製全文」），到 WhatsApp／電子郵件／文件裡貼上（電腦按 <kbd>Ctrl</kbd>+<kbd>V</kbd>）。</li>
       </ol>
       <div class="ex">
@@ -1503,20 +1524,20 @@
         <li><strong>長按 ⌫ 刪除鍵</strong>可以連續刪，不用一下一下按，放開就停止。筆劃九格會先逐步退回（字表→部首組→筆劃）再刪字；英文九格、倉頡速成和注音會先刪正在輸入的內容，再刪已輸入的字。</li>
         <li>標點可以按：九格和注音版面最底列有 <strong>， 、 。</strong> 和<strong>空格、換行</strong>鍵，隨時可以按；按<strong>換行</strong>真的會到下一行，浮動視窗會看到游標到了新一行，上方還會顯示目前第幾行。更多標點（？！：；「」…）電腦版在文字區下方，手機版按浮動視窗「全文」；筆劃九格用實體鍵盤輸入 <kbd>,</kbd> <kbd>.</kbd> <kbd>?</kbd> <kbd>!</kbd> 也會自動變成中文標點。</li>
         <li>輸入英文／數字：最底列有<strong>「英文」「數字」</strong>鍵，按「英文」九宮格馬上變成<strong>大字老式英文九宮格</strong>（長輩看得清），按「數字」變成大字數字九宮格，再按上方藍色「九格」輸入中文。英文<strong>連按同一鍵選字母</strong>（ghi 按兩下是 h，停一下或按另一個鍵就確定）；每鍵右上角有它的數字（例如 <strong>abc2</strong>、def3），<strong>連按到最後就會出現那個數字</strong>（abc 按四下出現 2）。左上角是標點（. , ? ! ' 輪流出現，連按到最後出現 1），最底列左邊 <strong>Aa</strong> 切換大小寫（按一下大寫、再按大寫鎖定、再按回小寫，按鍵上會顯示目前是哪一種），中間是<strong>空格</strong>，右邊 ⌫ 刪字，換行在最底列。九宮格上方那一列<strong>候選列</strong>第一個是你正在輸入的英文，按它就輸入，旁邊還有速成字和英文聯想（輸入 apple 出現「蘋果」🍎）。數字九宮格最底列左邊是<strong>小數點</strong>，中間 0，右邊 ⌫。</li>
-        <li><strong>「倉頡速成」</strong>（按上方模式列粉紅色「倉/速」）是<strong>獨立一頁</strong>，不和九宮格疊在一起，鍵盤保持正常形狀貼在底部，不會隨螢幕高度拉長，螢幕較短也不擠：數字列加 QWERTY，字母鍵上印著<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），按鍵就輸入字母，快很多；⇧ 大寫（連按兩下鎖定）、⌫ 刪字、最底列有空格、. 、和藍色 ⏎ 換行，<strong>?123</strong> 開啟符號鍵盤。上方候選列第一個是你正在輸入的英文，按它就輸入；輸入一至兩個字母同時出現<strong>速成字</strong>（例如輸入 hi 出現「我」），輸入三至五個字母就出現<strong>倉頡全碼</strong>字（例如輸入 hqi「竹手戈」出現「我」、輸入 oiar「人戈日口」出現「倉」；還沒輸入完全碼也會先出現符合開頭的字，按「›」看下一頁），也就是<strong>英文、速成、倉頡一起使用</strong>，像手機那種合體鍵盤。輸入英文單字還有<strong>中文聯想詞</strong>，例如輸入 apple 出現「蘋果」和 🍎、輸入 cat 出現「貓」和 🐱，按它馬上輸入中文詞，選完中文那一列變成<strong>聯想字</strong>，列尾還有<strong>「同音」</strong>鍵，按它那一列變成同音字，按一個馬上換掉剛選的字，按「›」看下一頁同音字，按「聯想」回去；英文也有聯想詞可以選。也可以直接用實體鍵盤輸入（大小寫跟鍵盤）。再按「九格」就回筆劃九宮格。</li>
+        <li><strong>「倉頡速成」</strong>（按上方模式列粉紅色「倉/速」）是<strong>獨立一頁</strong>，不和九宮格疊在一起，鍵盤保持正常形狀貼在底部，不會隨螢幕高度拉長，螢幕較短也不擠：數字列加 QWERTY，字母鍵上印著<strong>速成字根</strong>（手 q、田 w、竹 h、戈 i…），按鍵就輸入字母，快很多；⇧ 大寫（連按兩下鎖定）、⌫ 刪字、最底列有空格、. 、和粉紅色 ⏎ 換行，<strong>?123</strong> 開啟符號鍵盤。上方候選列第一個是你正在輸入的英文，按它就輸入；輸入一至兩個字母同時出現<strong>速成字</strong>（例如輸入 hi 出現「我」），輸入三至五個字母就出現<strong>倉頡全碼</strong>字（例如輸入 hqi「竹手戈」出現「我」、輸入 oiar「人戈日口」出現「倉」；還沒輸入完全碼也會先出現符合開頭的字，按「›」看下一頁），也就是<strong>英文、速成、倉頡一起使用</strong>，像手機那種合體鍵盤。輸入英文單字還有<strong>中文聯想詞</strong>，例如輸入 apple 出現「蘋果」和 🍎、輸入 cat 出現「貓」和 🐱，按它馬上輸入中文詞，選完中文那一列變成<strong>聯想字</strong>，列尾還有<strong>「同音」</strong>鍵，按它那一列變成同音字，按一個馬上換掉剛選的字，按「›」看下一頁同音字，按「聯想」回去；英文也有聯想詞可以選。也可以直接用實體鍵盤輸入（大小寫跟鍵盤）。再按「九格」就回筆劃九宮格。</li>
         <li><strong>注音</strong>：按上方模式列綠色<strong>「注」</strong>，就是注音九宮格鍵盤，方便習慣注音的朋友。注音符號分組放在九個鍵上（<strong>ㄅㄆㄇㄈ、ㄉㄊㄋㄌ、ㄍㄎㄏ、ㄐㄑㄒ、ㄓㄔㄕㄖ、ㄗㄘㄙ、ㄧㄨㄩ、ㄚㄛㄜㄝ、ㄞㄟㄠㄡ、ㄢㄣㄤㄥㄦ</strong>），<strong>連按同一鍵選擇符號</strong>，例如 ㄉㄊㄋㄌ 連按三下是 ㄋ；按錯了不用刪除，直接按正確的那一組就會換掉。最底列中間是<strong>聲調鍵</strong>，每按一下依序切換<strong>一聲 ˉ、二聲 ˊ、三聲 ˇ、四聲 ˋ、輕聲 ˙</strong>，再按一下回到未選聲調；右邊 ⌫ 刪除注音符號，長按連續刪除。還沒選聲調時，候選列會先出現最常用的字，例如只按 ㄋㄧ，候選列第一個就是「你」；選了聲調就只出現該聲調的字。候選列第一格是正在輸入的注音，按它選第一個候選字，候選字太多按 <strong>›</strong> 看下一頁。選完字，候選列變成<strong>聯想字</strong>，旁邊有<strong>「同音」</strong>鍵，注音模式的同音是國語同音字，按一個就換掉剛選的字。最底列一樣有 😀、英文、數字、標點、空格和換行；按空格或換行會先選第一個候選字。電腦實體鍵盤也可以用<strong>大千注音鍵位</strong>（<kbd>1</kbd>=ㄅ、<kbd>q</kbd>=ㄆ、<kbd>a</kbd>=ㄇ、<kbd>z</kbd>=ㄈ…，<kbd>6</kbd><kbd>3</kbd><kbd>4</kbd><kbd>7</kbd> 是二、三、四、輕聲，空白鍵選第一個候選字）。<br>
         試著輸入：你好 ＝ ㄋㄧˇ、ㄏㄠˇ　台灣 ＝ ㄊㄞˊ、ㄨㄢ　謝謝 ＝ ㄒㄧㄝˋ、ㄒㄧㄝˋ　注音 ＝ ㄓㄨˋ、ㄧㄣ</li>
         <li><strong>Emoji</strong>：九格和注音版面按最底列左邊 😀、倉頡速成版面按鍵盤最底列 😀（或候選列右邊 😀），下方會出現 emoji 選擇，分常用、笑臉、手勢、愛心、食物、動物、天氣、物件，按一個馬上輸入，可以連續按幾個，按「完成」或點按外部關閉，裡面還有 ⌫ 刪字。</li>
-        <li><strong>日文假名</strong>：按上方模式列橙色<strong>「日」</strong>，整個版面變成日文假名頁，分<strong>平假名、片假名、速音、符號</strong>四頁，照五十音排列（あ行、か行、さ行…），包括濁音（が、ざ、だ、ば）、半濁音（ぱ行）、小字（ゃ、ゅ、ょ、っ）和長音「ー」、日文標點「、。・「」」，每個假名下方還有拼音（あ a、か ka、し shi）。按一個馬上輸入，可以連續按幾個組合成日文詞。<strong>速音</strong>就是用<strong>羅馬字輸入假名</strong>：裡面有英文鍵盤，輸入 <strong>ka</strong> 出現か、<strong>shi</strong> 出現し、<strong>arigatou</strong> 出現ありがとう，上方馬上看到組合中的假名（還沒輸入完的拼音會有粉紅色底線），可以選平假名或片假名（katakana 輸入方式一樣，例如 <strong>ra-men</strong> 出現ラーメン，<strong>-</strong> 是長音ー）；促音輸入雙子音（<strong>kk</strong> 出現っk、gakkou 出現がっこう），ん輸入 <strong>n</strong>（kanni 出現かんに），小字ゃゅょ輸入 <strong>kya</strong> 這種（kyou 出現きょう）。輸入好按藍色<strong>「輸入」</strong>輸入全文，不用收起，可以馬上輸入下一個詞；按「空格」輸入並加空格，⌫ 刪拼音，沒有拼音時 ⌫ 就刪已輸入的字。按「完成」或上方其他模式鍵離開日文頁。</li>
+        <li><strong>日文假名</strong>：按上方模式列橙色<strong>「日」</strong>，整個版面變成日文假名頁，分<strong>平假名、片假名、速音、符號</strong>四頁，照五十音排列（あ行、か行、さ行…），包括濁音（が、ざ、だ、ば）、半濁音（ぱ行）、小字（ゃ、ゅ、ょ、っ）和長音「ー」、日文標點「、。・「」」，每個假名下方還有拼音（あ a、か ka、し shi）。按一個馬上輸入，可以連續按幾個組合成日文詞。<strong>速音</strong>就是用<strong>羅馬字輸入假名</strong>：裡面有英文鍵盤，輸入 <strong>ka</strong> 出現か、<strong>shi</strong> 出現し、<strong>arigatou</strong> 出現ありがとう，上方馬上看到組合中的假名（還沒輸入完的拼音會有粉紅色底線），可以選平假名或片假名（katakana 輸入方式一樣，例如 <strong>ra-men</strong> 出現ラーメン，<strong>-</strong> 是長音ー）；促音輸入雙子音（<strong>kk</strong> 出現っk、gakkou 出現がっこう），ん輸入 <strong>n</strong>（kanni 出現かんに），小字ゃゅょ輸入 <strong>kya</strong> 這種（kyou 出現きょう）。輸入好按粉紅色<strong>「輸入」</strong>輸入全文，不用收起，可以馬上輸入下一個詞；按「空格」輸入並加空格，⌫ 刪拼音，沒有拼音時 ⌫ 就刪已輸入的字。按「完成」或上方其他模式鍵離開日文頁。</li>
         <li><strong>語音輸入</strong>：忘記字怎麼打，按上方模式列紅色<strong>「語音」</strong>，整個版面變成语音頁（電腦／Android 馬上開始聆聽），<strong>預設粵語</strong>，上方可以選<strong>國語、日文、英文</strong>，聆聽中也可以切換語言。說出的字確定後就自動輸入全文，按紅色「停」停止，按「完成」或上方其他模式鍵離開語音頁，裡面還有 ⌫ 刪字改錯字。要用 Chrome／Edge／Safari 等支援語音辨識的瀏覽器，第一次使用要允許麥克風。<strong>iPhone</strong> 要用 Safari 本身開啟（Chrome、App 裡或加入主畫面的版本無法使用語音），而且是<strong>一句按一次</strong>：按語音頁下方大按鍵說一句、說完自動停止，再按說下一句；無法使用先檢查 Safari 網站設定的「麥克風」是不是「允許」，以及 iPhone「設定 → 一般 → 鍵盤 → 啟用聽寫」有沒有開啟；辨識由瀏覽器做，Chrome 會將聲音傳到它的伺服器辨識，不按「語音」就不會開啟麥克風。</li>
         <li><strong>手寫</strong>：按上方模式列紫色<strong>「手寫」</strong>，用手指（電腦用滑鼠）在大板上寫<strong>一個字</strong>，下方馬上出現十個候選字，按對的那個就輸入全文，之後下方變成聯想字，可以按聯想、或直接寫下一個字。寫錯按<strong>「退一劃」</strong>退回一劃，或<strong>「清除」</strong>整字重寫（再按一次紫色「手寫」鍵也可以清除）；選錯字按紫色<strong>「同音」</strong>換回同音字；候選不對按<strong>「更多」</strong>翻頁。照平常筆順一劃一劃寫、不要連筆寫成一團，辨識會比較準；手寫在裝置裡用字庫筆順比對，不用上網，寫的字不會傳出去。</li>
         <li>手機版是<strong>固定一畫面</strong>，每一種模式都只有一個鍵盤，螢幕較短也夠用：上方浮動視窗固定顯示已輸入的字（最新輸入的字在閃動游標前），鍵盤上方一列六個不同顏色的模式鍵「九格、倉/速、注、手寫、日、語音」永遠在同一個位置，每一種模式都是自己一頁，畫面不會跳、不用捲動。按「複製」馬上複製全文；按「全文」展開看完和改字移游標，裡面有標點、空格、換行、下載、清空和「說明」。刪字／退一步用鍵盤最底列 ⌫（正在輸入時是退一步，回到基本鍵盤才刪字，長按連刪）。按住浮動視窗上邊可以拖到其他位置。</li>
         <li>這是<strong>九宮格輸入法</strong>，有<strong>九格筆劃、倉頡速成、注音、手寫、日文、語音</strong>六種模式，每一種都是自己一頁，上方模式列不同顏色，一眼就找到：筆劃使用開源中文字庫的筆順和部首資料，再自行重新設計九宮格的對應邏輯，先按一劃，九宮格變成候選字和部首，按部首縮小範圍再選字；不懂部首也可以逐劃輸入，或到「手寫」頁用手指寫。注音是分組連按的注音九宮格，方便習慣注音的朋友。收錄約一萬個常用字，包括香港口語字（唔、嘅、咗、冇、嚟、啲…）。</li>
       </ul>
-      <p class="small">九宮格輸入法 v1.2.1：筆劃字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）的筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）和粵拼詞庫（rime-cantonese）整理；粵語同音字按 rime-cantonese 上游粵拼單字表（CC BY 4.0）整理，相同粵音和聲調才算同音，預設／常用讀音的同音字排前面，罕見讀音的排後面；倉頡全碼碼表源自開源 rime-cangjie 倉頡五代碼表（GPL），只保留本頁能輸入的字；注音讀音整理自小麥注音（McBopomofo，MIT 授權）的 BPMFBase 單字讀音表（台灣讀音，包括多音字），常用讀音的區分參考 Unicode Unihan kMandarin，候選排序按字頻。輸入和字庫全部在瀏覽器中執行；只有按「語音」使用語音時，瀏覽器才會開啟麥克風辨識（Chrome 會將聲音傳到它的伺服器），不使用語音就不會傳送任何資料。小黑黑工具箱 SiuHakHak-Toolbox。</p>
+      <p class="small">九宮格輸入法 v1.2.3：筆劃字庫使用開源中文字庫（筆劃表源自 CNS11643 全字庫，經 Rime 筆劃方案整理；部首資料源自 Unicode Unihan 資料庫 kRSUnicode）的筆順與部首資料，九宮格對應邏輯（筆劃→部首分組→選字）為自行設計；候選排序按字頻，聯想字按開源詞頻表（Rime essay）和粵拼詞庫（rime-cantonese）整理；粵語同音字按 rime-cantonese 上游粵拼單字表（CC BY 4.0）整理，相同粵音和聲調才算同音，預設／常用讀音的同音字排前面，罕見讀音的排後面；倉頡全碼碼表源自開源 rime-cangjie 倉頡五代碼表（GPL），只保留本頁能輸入的字；注音讀音整理自小麥注音（McBopomofo，MIT 授權）的 BPMFBase 單字讀音表（台灣讀音，包括多音字），常用讀音的區分參考 Unicode Unihan kMandarin，候選排序按字頻。輸入和字庫全部在瀏覽器中執行；只有按「語音」使用語音時，瀏覽器才會開啟麥克風辨識（Chrome 會將聲音傳到它的伺服器），不使用語音就不會傳送任何資料。小黑黑工具箱 SiuHakHak-Toolbox。</p>
     </div>
   </details>
-  <footer class="appfoot">小黑黑工具箱 <span lang="en">SiuHakHak-Toolbox</span> · 九宮格輸入法 v1.2.1</footer>
+  <footer class="appfoot">小黑黑工具箱 <span lang="en">SiuHakHak-Toolbox</span> · 九宮格輸入法 v1.2.3</footer>
 </main>
 
 <div id="emojiSheet" role="dialog" aria-modal="true" aria-label="選 emoji" aria-hidden="true">
@@ -2017,7 +2038,7 @@ function renderCandidates(){
   document.getElementById("nextPageBtn").disabled = atLast;
   var viewToggleBtn = document.getElementById("viewToggleBtn");
   viewToggleBtn.textContent = viewToggleLabel();
-  /* the exit back to the basic nine-grid wears the same blue as the
+  /* the exit back to the basic nine-grid wears the same pink as the
      筆劃 segment key, in the same header line — no extra row */
   viewToggleBtn.classList.toggle("exit", viewToggleBtn.textContent === "回筆劃");
 
@@ -2058,7 +2079,7 @@ function resetZh(){
   strokeLock = false; selectMode = false; page = 0; groupPage = 0;
   homoChar = "";
 }
-/* pressing the blue 筆劃 key again (or the blue 回筆劃 key in the
+/* pressing the pink 筆劃 key again (or the pink 回筆劃 key in the
    header line) always lands back on the basic stroke nine-grid,
    from association characters, homophones, a radical table or
    mid-composing — the exit the user could not find after picking
@@ -4490,23 +4511,23 @@ function handDraw(){
   var side = Math.min(w, h) * 0.94;
   var x0 = (w - side) / 2, y0 = (h - side) / 2;
   ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(125,155,195,0.38)";
+  ctx.strokeStyle = "rgba(255,158,192,0.38)";
   ctx.strokeRect(x0, y0, side, side);
-  ctx.strokeStyle = "rgba(125,155,195,0.22)";
+  ctx.strokeStyle = "rgba(255,158,192,0.22)";
   ctx.setLineDash([5, 5]);
   ctx.beginPath();
   ctx.moveTo(x0 + side / 2, y0); ctx.lineTo(x0 + side / 2, y0 + side);
   ctx.moveTo(x0, y0 + side / 2); ctx.lineTo(x0 + side, y0 + side / 2);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(125,155,195,0.13)";
+  ctx.strokeStyle = "rgba(255,158,192,0.13)";
   ctx.beginPath();
   ctx.moveTo(x0, y0); ctx.lineTo(x0 + side, y0 + side);
   ctx.moveTo(x0 + side, y0); ctx.lineTo(x0, y0 + side);
   ctx.stroke();
   /* ink */
-  ctx.strokeStyle = "#f4f8ff";
-  ctx.fillStyle = "#f4f8ff";
+  ctx.strokeStyle = "#fff5f8";
+  ctx.fillStyle = "#fff5f8";
   ctx.lineWidth = handClamp(side * 0.02, 4, 9);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
